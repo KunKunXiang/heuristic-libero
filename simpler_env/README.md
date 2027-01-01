@@ -51,6 +51,15 @@ Final policy: [`policies/google_robot_rgbd_v4.py`](policies/google_robot_rgbd_v4
 | `google_robot_rgbd_v3` | 2/12 (16.7%) | — | Planner-safe step caps + stall recovery; still limited by forced vertical TCP |
 | **`google_robot_rgbd_v4`** | **12/12 (100.0%)** | **74/75 (98.67%)** | Natural-pitch reach + pure world-Z yaw alignment perpendicular to PCA can axis |
 
+## Google Robot `MoveNear` (Visual Matching, Strictly Non-Privileged RGB-D)
+
+Official protocol (`scripts/octo_move_near_visual_matching.sh`): `MoveNearGoogleBakedTexInScene-v0`, `sim_freq=513`, `control_freq=3`, 8 everyday objects across 5 triplets.
+
+Final policy: [`policies/google_movenear_rgbd_v3.py`](policies/google_movenear_rgbd_v3.py) (`--strip_privileged --use_depth`, auto-estimated `table_z`, physical height/RGB prototype matching, height-adaptive flat-object grasp).
+
+- Official 60 episodes: **57/60 (95.00%)** (172.7s)
+- Expanded 500 episodes (continuous robot base/camera jitter): **484/500 (96.80%)** (1142.8s)
+
 ## Reproduce
 
 ```bash

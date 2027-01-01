@@ -1,0 +1,113 @@
+# Pure-Vision RGB-D Heuristic Learning — Full Experiment & Engineering Log
+
+This document records the complete engineering process, failure diagnoses, bug fixes, and verified 500-episode evaluation results for **Heuristic Learning** across **multiple robotic manipulation simulators**.
+
+## Core Constraint (Real-World Faithfulness)
+
+Every benchmark in this repository obeys **strict non-privileged pure vision**:
+- **Zero ground-truth object coordinates** (`--strip_privileged`, all `*_pos`, `*_quat`, `obs[4:7]`, `obs[36:39]`, `achieved_goal`, `desired_goal` stripped or never passed to the policy).
+- **Zero simulation segmentation masks**.
+- **Zero neural networks** (no IL, RL, or VLA weights).
+- **Zero runtime LLM calls**.
+- Only inputs allowed: **camera RGB + metric Depth + calibrated camera intrinsics/extrinsics + robot proprioception (TCP pose / gripper state) + task instruction**.
+- Standard target scale: **500 episodes per suite**.
+
+---
+
+## 1. SimplerEnv — Google Robot `PickCokeCan` (SAPIEN / ManiSkill2)
+
+- **Environment**: `GraspSingleOpenedCokeCanInScene-v0`, `google_pick_coke_can_1_v4`, real-world inpainting overlay, `sim_freq=501`, `control_freq=3`.
+- **Policy**: [`simpler_env/policies/google_robot_rgbd_v4.py`](simpler_env/policies/google_robot_rgbd_v4.py) (ignores the `orientation` label hint completely).
+
+### Discovery & Iteration Process
+1. **`v1` (baseline)**: Top-down pick FSM without wrist rotation. Got `standing` 4/4 (100%), `horizontal` 0/4, `vertical` 0/4.
+   - *Diagnosis*: TCP `+Y` is the finger closing axis; on laid cans it was misaligned or tilted. Overhead camera also sees the front-upper curved surface (~2 cm bias toward camera `+X` and `Z`).
+2. **`v2` (3D PCA + forced vertical TCP)**: Added pure RGB-D PCA principal-axis estimation (err = **1–10 mm**) + camera-ray radius bias compensation + closed-loop 3D orientation forcing `TCP +Z = [0, 0, -1]`.
+   - *Result*: **1/12 (8.3%)** smoke.
+   - *Diagnosis*: At far table rows (`x = -0.35 m`), forcing vertical wrist posture (`z = [0, 0, -1]`) hit Google Robot's kinematic/reach limit, causing the interpolated pose-align planner to freeze during `APPROACH`.
+3. **`v3` (planner-safe steps + stall recovery)**: Reduced max step deltas and added alternating pos-only / rot-only stall recovery.
+   - *Result*: **2/12 (16.7%)** smoke.
+   - *Diagnosis*: Confirmed reach limit came specifically from fighting pitch/roll at `x = -0.35 m`.
+4. **`v4` (natural-pitch yaw-only alignment)**: Preserved Google Robot's natural forward-reaching pitch/roll posture and applied **only pure world-Z yaw rotation** so `TCP Y` (finger closing axis) aligns perpendicular to the RGB-D PCA principal axis.
+   - *Result*:
+     - Smoke (12 eps): **12/12 (100.00%)** in 29.0s.
+     - Official Visual Matching Grid (3 × 25 = 75 eps): **74/75 (98.67%)** (`horizontal` 25/25, `standing` 24/25, `vertical` 25/25).
+     - Expanded Continuous Random XY Stress Test (**500 eps**): **499/500 (99.80%)** (`horizontal` **167/167**, `standing` **166/167**, `vertical` **166/166**).
+
+---
+
+## 2. SimplerEnv — Google Robot `MoveNear` (SAPIEN / ManiSkill2)
+
+- **Environment**: `MoveNearGoogleBakedTexInScene-v0`, `sim_freq=513`, `control_freq=3`, 8 everyday objects across 5 triplets (`"move <src> near <tgt>"`).
+- **Policy**: [`simpler_env/policies/google_movenear_rgbd_v3.py`](simpler_env/policies/google_movenear_rgbd_v3.py).
+
+### Discovery & Iteration Process
+1. **Bug fix in eval harness (`eval_google_movenear.py`)**: Initially constructed `init_quat` around yaw=0 (facing `+X`, away from table!) instead of `q_center = [0, 0, 0, 1]` (facing `-X`). Fixed to `[-sin(hz), 0, 0, cos(hz)]`.
+2. **`v1`**: Hardcoded `table_z = 0.87` and fixed RGB thresholds → **0/12 (0.0%)** (table plane was actually `Z = 0.889 m`, merging all 120,000 table pixels into one cluster!).
+3. **`v2` (auto `table_z` + physical height/RGB prototype matching)**: Estimated `table_z` directly from depth map, clustered table-grounded objects (`min_z < table_z + 0.06`), and matched `(src, tgt)` by best distinct `(height, R, G, B)` pair.
+   - *Result*: **54/60 (90.00%)** official Visual Matching!
+   - *Failure diagnosis*: **All 6 failures** were `move sponge near ...` (**54/54 = 100.0% on the other 7 objects**). Because the sponge is very flat (`h = 0.036 m`), `table_z + 0.025` grazed the top edge.
+4. **`v3` (height-adaptive flat-object grasp)**: Set `grasp_z = table_z + (0.35 * h if h < 0.055 else 0.52 * h)` purely from the object's measured RGB-D height `h`, and increased `CLOSE` hold from 9 to 11 steps.
+   - *Result*: Official 60 eps jumped to **57/60 (95.00%)**.
+   - Expanded **500-ep** run with continuous robot base/camera jitter: **484/500 (96.80%)** in 1142.8s!
+
+---
+
+## 3. Meta-World Pure RGB-D (MuJoCo 3.3, Sawyer)
+
+- **Decision**: Per project requirement, the original state-based `metaworld/` directory (which used `obs[4:7]` and `obs[36:39]`) was **completely deleted** and replaced with [`metaworld_rgbd/`](metaworld_rgbd/eval_harness.py), which **strips `obs[4:39]` completely** and passes only MuJoCo rendered RGB + metric Depth (`topview` & `corner3`) + camera matrices + TCP proprioception.
+
+### Discovery & Iteration Process
+1. **`mt_rgbd_v1` (6 tasks smoke, 30 eps)**: **24/30 (80.0%)** (`reach` 5/5, `push` 5/5, `pick-place` 5/5, `drawer-close` 5/5, `button-press-topdown` 4/5, `drawer-open` 0/5).
+2. **`mt_rgbd_v2` (handle bar & button-top RGB-D detection)**: Separated non-green protruding drawer handle bar right in front of the green drawer face and switched `button-press-topdown` to bright-red button top.
+3. **`mt_rgbd_v3` (clearance & handle seating)**: Raised button `ABOVE` height to `obj_z + 0.06` (`0.36 m`, avoiding wrist bump against the red box) and calibrated drawer handle seating (`+0.015 m Y, -0.038 m Z` relative to front cluster).
+   - *Result*: **30/30 (100.00%)** smoke, and **298/300 (99.33%)** across 6 × 50 episodes!
+4. **`mt_rgbd_v4` (all 10 MT10 tasks, 500 eps)**: Added `door-open`, `window-open`, `window-close`, `peg-insert-side` from `corner3` RGB-D → **411/500 (82.20%)**.
+5. **`mt_rgbd_v5` (door handle surface-bias compensation, 500 eps)**: Compensated `corner3` viewing bias on the dark door handle bar (`[-0.016, +0.025, -0.012]`) and filtered green goal by `X < -0.05`.
+   - *Result*: **430/500 (86.00%)** in 129.9s (`door-open` 0/50 → 19/50; 5/10 tasks at **50/50 = 100.0%**).
+
+---
+
+## 4. Gymnasium-Robotics `Fetch` (MuJoCo, Pure Stereo RGB-D)
+
+- **Harness**: [`fetch_rgbd/eval_fetch_rgbd.py`](fetch_rgbd/eval_fetch_rgbd.py).
+- **Strict non-privileged**: Strips `achieved_goal`, `desired_goal`, and all object entries of `observation`.
+- **Key engineering findings**:
+  1. `MjvCamera` negative elevation sign bug (`elev = -35°` looks downward from above; initially placed cameras below floor at `Z = -0.102 m`).
+  2. `gymnasium-robotics` v1.4.2 requires calling `env._render_callback()` before rendering with a standalone `mujoco.Renderer`, otherwise `target0` remains at default `[0.8, 0.75, 0.5]`.
+  3. Because MuJoCo sites (`target0`) do not write to the depth buffer, recovered 3D goal coordinates via **pure multi-view RGB ray triangulation** across fixed calibrated cameras (`front`, `side`, `top`).
+- **500-ep Results**:
+  - `FetchPickAndPlace-v4` (3-cam): **463/500 (92.60%)** (improved from 440/500 = 88.0% with 2-cam).
+  - `FetchReach-v4`: **424/500 (84.80%)** in 11.0s.
+  - `FetchPush-v4`: **254/500 (50.80%)** in 19.5s.
+  - `FetchSlide-v4`: **175/500 (35.00%)** in 26.6s.
+
+---
+
+## 5. Panda-Gym (PyBullet Franka Panda, Pure Stereo RGB-D)
+
+- **Harness**: [`pandagym_rgbd/eval_pandagym_rgbd.py`](pandagym_rgbd/eval_pandagym_rgbd.py).
+- Uses PyBullet `ER_TINY_RENDERER` with linearized metric depth from 2 calibrated cameras (`front`, `side`) and 2-view RGB ray triangulation (**4 mm accuracy** vs ground truth).
+- **500-ep Results**:
+  - `PandaReach-v3`: **428/500 (85.60%)** in 21.6s.
+- **Finding on `PandaPush-v3` / `PandaPickAndPlace-v3`**: PyBullet's default sky background matches red (`[223, 55, 45]`) and both the moving cube and translucent goal marker render identically green (`~[18, 170, 18]`), motivating future depth/alpha/temporal disambiguation.
+
+---
+
+## 6. robosuite 1.5.2 (MuJoCo, Franka Panda, Pure RGB-D)
+
+- **Harness**: [`robosuite_rgbd/eval_robosuite_rgbd.py`](robosuite_rgbd/eval_robosuite_rgbd.py).
+- Uses `agentview_image` (flipped from OpenGL bottom-left origin) + metric `agentview_depth` + calibrated camera intrinsics/extrinsics. Zero object poses passed to policy.
+- **Full 500-ep Results**:
+  - `Lift`: **500/500 (100.00%)** in 476.8s!
+  - `Stack`: **468/500 (93.60%)** in 612.4s!
+
+---
+
+## 7. LIBERO-Spatial (MuJoCo / robosuite Panda, Pure RGB-D)
+
+- Completed in previous phase: **488/500 (97.60%)** (`dev` 246/250, `test` 242/250) with `stage2_rgbd_spatial_v3`.
+
+## 8. SimplerEnv WidowX BridgeData (SAPIEN, Pure RGB-D)
+
+- Completed in previous phase: **95/96 (98.96%)** official protocol with `stage2_rgbd_v3`.
