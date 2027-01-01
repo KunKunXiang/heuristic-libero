@@ -1,5 +1,5 @@
 __pycache__/
 *.pyc
-*.pyo
+**/runs/
+simpler_env/SimplerEnv/
 .DS_Store
-runs/
