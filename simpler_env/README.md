@@ -29,18 +29,49 @@ Final policy: [`policies/stage2_rgbd_v3.py`](policies/stage2_rgbd_v3.py) (`--str
 | `stage2_rgbd_v2` | RGB-D only | 47/48 (97.9%) | 41/48 (85.4%) | 88/96 (91.7%) | Damped descend + high basket clearance + proprioceptive retry |
 | **`stage2_rgbd_v3`** | **RGB-D only** | — | — | **95/96 (98.96%)** | Smooth ramped `TRANSPORT` eliminates thin-spoon lateral slip |
 
-## Google Robot Pick Coke Can (In Progress)
+## Google Robot `PickCokeCan` (Visual Matching, Strictly Non-Privileged RGB-D)
 
-Preliminary smoke test (`policies/google_robot_rgbd_v1.py`, `--strip_privileged --use_depth`):
-- `coke_standing`: **4/4 (100.0%)** (avg 34.0 steps)
-- `coke_horizontal` / `coke_vertical`: 0/4 (pending 3D wrist orientation alignment)
+Official protocol (`scripts/octo_pick_coke_can_visual_matching.sh`): 3 orientations × 5×5 XY grid = 75 episodes (`sim_freq=501`, `control_freq=3`, real-world inpainting overlay).
+
+Final policy: [`policies/google_robot_rgbd_v4.py`](policies/google_robot_rgbd_v4.py) (`--strip_privileged --use_depth`, ignores `orientation` label hint, zero neural networks).
+
+| Orientation | Official Grid (25) | Random XY Stress (500 total) | Avg Steps (500) |
+| :--- | :---: | :---: | :---: |
+| `coke_horizontal` (`lr_switch=True`) | **25/25 (100.0%)** | **167/167 (100.0%)** | 29.7 |
+| `coke_standing` (`upright=True`) | **24/25 (96.0%)** | **166/167 (99.4%)** | 29.4 |
+| `coke_vertical` (`laid_vertically=True`) | **25/25 (100.0%)** | **166/166 (100.0%)** | 31.6 |
+| **Total** | **74/75 (98.67%)** | **499/500 (99.80%)** | — |
+
+### Google Robot Iteration History
+
+| Policy | Smoke (12) | Full (75) | Key Change |
+| :--- | :---: | :---: | :--- |
+| `google_robot_rgbd_v1` | `standing` 4/4, others 0/4 | — | Top-down pick FSM without wrist yaw alignment |
+| `google_robot_rgbd_v2` | 1/12 (8.3%) | — | 3D PCA pose + forced vertical TCP (`z=[0,0,-1]`); hit far-row reach limits |
+| `google_robot_rgbd_v3` | 2/12 (16.7%) | — | Planner-safe step caps + stall recovery; still limited by forced vertical TCP |
+| **`google_robot_rgbd_v4`** | **12/12 (100.0%)** | **74/75 (98.67%)** | Natural-pitch reach + pure world-Z yaw alignment perpendicular to PCA can axis |
 
 ## Reproduce
 
 ```bash
 # WidowX BridgeData (all 96 episodes, strictly non-privileged RGB-D)
-PYTHONPATH=. conda run -n simpler_env python eval_harness.py \
+PYTHONPATH=.:SimplerEnv:SimplerEnv/ManiSkill2_real2sim \
+  /home/zju/miniconda3/envs/simpler_env/bin/python eval_harness.py \
   --policy policies.stage2_rgbd_v3 \
   --split all --strip_privileged --use_depth --save_videos \
   --out_dir runs/repro_widowx_all96
+
+# Google Robot PickCokeCan (official 75 episodes, strictly non-privileged RGB-D)
+PYTHONPATH=.:SimplerEnv:SimplerEnv/ManiSkill2_real2sim \
+  /home/zju/miniconda3/envs/simpler_env/bin/python eval_google_robot.py \
+  --policy policies.google_robot_rgbd_v4 \
+  --split all --strip_privileged --use_depth --save_videos \
+  --out_dir runs/google_v4_all75
+
+# Google Robot PickCokeCan (expanded 500 continuous random XY episodes)
+PYTHONPATH=.:SimplerEnv:SimplerEnv/ManiSkill2_real2sim \
+  /home/zju/miniconda3/envs/simpler_env/bin/python eval_google_robot_500.py \
+  --policy policies.google_robot_rgbd_v4 \
+  --num_episodes 500 --seed 42 --strip_privileged --use_depth \
+  --out_dir runs/google_v4_500ep
 ```
