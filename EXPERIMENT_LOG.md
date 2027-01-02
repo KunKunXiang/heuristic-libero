@@ -151,3 +151,5 @@ Every benchmark in this repository obeys **strict non-privileged pure vision**:
   - `v13` (1,171 disjoint shots, `sm=0.05`, `360×480` RGB-D): **`403/500 (80.60%)`** (+42.80% over `v2`).
   - Note: 4D `(angle, distance, obj_x, obj_y)` RBF overfit (`157/200 = 78.5%` vs 2D's `177/200 = 88.5%`).
   - Remaining 9% gap between pure RGB-D (`159/200 = 79.5%`) and oracle diagnostic (`177/200 = 88.5%`) is strictly puck localization precision (`std=[1.44, 0.99] mm` vs goal's `[0.34, 0.44] mm`).
+- `v14`: added zoomed overhead camera without arm retract → X error spiked to `max=17.74 mm` from arm occlusion (canceled at 71/100).
+- `v15` (**`413/500 = 82.60%`** in 29.7s): added 5-step real-world **active-perception arm retract** (`[-0.8, 0.0, 1.0]`) before capturing the overhead `360×480` RGB-D puck top face → dropped puck error to **`std=[0.42, 0.45] mm, max=[1.69, 1.53] mm` (40/40 zero outliers)**, lifting 500-ep score from **403/500 (80.60%) → 413/500 (82.60%)** (+44.80% over `v2`).
