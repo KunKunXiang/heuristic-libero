@@ -100,6 +100,7 @@ def run_eval(args: argparse.Namespace) -> Dict[str, Any]:
             has_offscreen_renderer=False,
             use_camera_obs=False,
             horizon=args.max_steps,
+            seed=args.seed,
         )
         renderer = None
         t_succ = 0
@@ -109,7 +110,12 @@ def run_eval(args: argparse.Namespace) -> Dict[str, Any]:
 
         for idx in range(args.num_trials):
             np.random.seed(args.seed + idx)
-            raw_obs = env.reset()
+            for _retry in range(10):
+                try:
+                    raw_obs = env.reset()
+                    break
+                except ValueError:
+                    np.random.seed(args.seed + idx + 10000 + _retry * 97)
             lang = str(env.get_ep_meta().get("lang", ""))
             policy = policy_cls(task_name=tname, lang=lang)
             frames: List[np.ndarray] = []

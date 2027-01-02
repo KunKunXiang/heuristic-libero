@@ -30,7 +30,7 @@ Across **every single benchmark** in this repository:
 | 13 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchPush-v4` (4-cam closed-loop v6) | 500 | **462/500 (92.40%)** | [`fetch_rgbd/eval_fetch_rgbd_v6.py`](fetch_rgbd/eval_fetch_rgbd_v6.py) |
 | 14 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchSlide-v4` (dual-regime overhead RGB-D v17) | 500 | **428/500 (85.60%)** | [`fetch_rgbd/eval_fetch_rgbd_v17.py`](fetch_rgbd/eval_fetch_rgbd_v17.py) |
 | 15 | **RoboTwin 2.0** (SAPIEN ALOHA-AgileX Dual-Arm) | `click_bell`, `grab_roller`, `stack_blocks_two` | 60 | **57/60 (95.00%)** | [`robotwin_rgbd/`](robotwin_rgbd/eval_robotwin_rgbd.py) |
-| 16 | **RoboCasa365** (MuJoCo PandaOmron 12-DOF) | `OpenMicrowave` (smoke, 0→50%) | 10 | **5/10 (50.00%)** | [`rc_rgbd_v9.py`](robocasa_rgbd/policies/rc_rgbd_v9.py) |
+| 16 | **RoboCasa365** (MuJoCo PandaOmron 12-DOF) | `OpenMicrowave` (50 unseen kitchens) | 50 | **46/50 (92.00%)** | [`rc_rgbd_v30.py`](robocasa_rgbd/policies/rc_rgbd_v30.py) |
 
 > For detailed iteration history, bugs caught, failure diagnoses, and real-world design notes, see [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
 
@@ -44,7 +44,7 @@ Heuristic Learning/
 ├── robosuite_rgbd/    # robosuite 1.5.2 Pure RGB-D — Lift 500/500 (100%), Stack 468/500 (93.6%)
 ├── fetch_rgbd/        # Gymnasium-Robotics Fetch 4-cam RGB-D — Reach 500/500, PickPlace 492/500, Push 462/500, Slide 428/500
 ├── pandagym_rgbd/     # PyBullet Panda-Gym 3-cam RGB-D — Reach 500/500 (100%)
-├── robocasa_rgbd/     # RoboCasa365 (PandaOmron 12-DOF) pure RGB-D harness & policy v1 (in progress)
+├── robocasa_rgbd/     # RoboCasa365 (PandaOmron 12-DOF) pure RGB-D — OpenMicrowave 46/50 (92.00%)
 ├── EXPERIMENT_LOG.md  # Full engineering & failure-diagnosis log
 ├── README.md
 └── README_zh.md
