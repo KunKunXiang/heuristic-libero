@@ -128,6 +128,8 @@ def run_eval(args: argparse.Namespace) -> Dict[str, Any]:
                 else:
                     pobs["eef_pos"] = np.asarray(raw_obs["robot0_eef_pos"], dtype=np.float64).copy()
                     pobs["eef_quat"] = np.asarray(raw_obs["robot0_eef_quat"], dtype=np.float64).copy()
+                    pobs["base_pos"] = np.asarray(raw_obs.get("robot0_base_pos", np.zeros(3)), dtype=np.float64).copy()
+                    pobs["base_quat"] = np.asarray(raw_obs.get("robot0_base_quat", np.array([0, 0, 0, 1])), dtype=np.float64).copy()
                     pobs["gripper_qpos"] = np.asarray(raw_obs["robot0_gripper_qpos"], dtype=np.float64).copy()
                 if rec and step % 4 == 0:
                     frames.append(pobs["cameras"][cam_names[0]]["rgb"].copy())

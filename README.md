@@ -11,7 +11,7 @@ Across **every single benchmark** in this repository:
 - **Zero runtime LLM calls**.
 - **Real-world-faithful inputs ONLY**: camera RGB + metric Depth + calibrated camera intrinsics/extrinsics + robot proprioception + task instruction.
 
-## Summary Results (Pure Vision RGB-D, 7 Simulator Platforms)
+## Summary Results (Pure Vision RGB-D, 8 Simulator Platforms)
 
 | # | Simulator / Platform | Suite | Episodes | Success Rate | Policy / Harness |
 | :-: | :--- | :--- | :---: | :---: | :--- |
@@ -29,7 +29,8 @@ Across **every single benchmark** in this repository:
 | 12 | **Meta-World Pure RGB-D** (MuJoCo Sawyer) | `MT10` (10 tasks, zero `obs[4:7]`) | 500 | **478/500 (95.60%)** | [`mt_rgbd_v11.py`](metaworld_rgbd/policies/mt_rgbd_v11.py) |
 | 13 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchPush-v4` (4-cam closed-loop v6) | 500 | **462/500 (92.40%)** | [`fetch_rgbd/eval_fetch_rgbd_v6.py`](fetch_rgbd/eval_fetch_rgbd_v6.py) |
 | 14 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchSlide-v4` (dual-regime overhead RGB-D v17) | 500 | **428/500 (85.60%)** | [`fetch_rgbd/eval_fetch_rgbd_v17.py`](fetch_rgbd/eval_fetch_rgbd_v17.py) |
-| 15 | **RoboCasa365** (MuJoCo PandaOmron 12-DOF) | `Open/Close Drawer & Cabinet` | harness live | in progress | [`robocasa_rgbd/`](robocasa_rgbd/eval_robocasa_rgbd.py) |
+| 15 | **RoboTwin 2.0** (SAPIEN ALOHA-AgileX Dual-Arm) | `click_bell`, `grab_roller`, `stack_blocks_two` | 60 | **57/60 (95.00%)** | [`robotwin_rgbd/`](robotwin_rgbd/eval_robotwin_rgbd.py) |
+| 16 | **RoboCasa365** (MuJoCo PandaOmron 12-DOF) | `OpenMicrowave` (smoke, 0→50%) | 10 | **5/10 (50.00%)** | [`rc_rgbd_v9.py`](robocasa_rgbd/policies/rc_rgbd_v9.py) |
 
 > For detailed iteration history, bugs caught, failure diagnoses, and real-world design notes, see [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
 

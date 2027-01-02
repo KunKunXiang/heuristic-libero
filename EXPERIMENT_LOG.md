@@ -155,3 +155,42 @@ Every benchmark in this repository obeys **strict non-privileged pure vision**:
 - `v15` (**`413/500 = 82.60%`** in 29.7s): added 5-step real-world **active-perception arm retract** (`[-0.8, 0.0, 1.0]`) before capturing the overhead `360×480` RGB-D puck top face → dropped puck error to **`std=[0.42, 0.45] mm, max=[1.69, 1.53] mm` (40/40 zero outliers)**, lifting 500-ep score from **403/500 (80.60%) → 413/500 (82.60%)** (+44.80% over `v2`).
 - `v16` (`414/500 = 82.80%`): distance-bucket analysis of `v15` showed `d0 < 0.60 m` was already **`360/373 (96.5%)`**, while `d0 >= 0.60 m` hit the artificial `||v|| <= 1.0` Euclidean clip (`max slide = 0.684 m`). Switching to full legal `[-1, 1]^3` cube scaling (`slide_ballistics_2d_cube.npz`, 1,172 disjoint shots) unlocked **`L max = 1.032 m`**.
 - `v17` (**`428/500 = 85.60%`** in 29.9s): dual-regime ballistics combining `v15` norm-clip RBF (`sm=0.05`) for `d0 < 0.60 m` + `v16` cube-scaled RBF (`sm=0.01`) for `d0 >= 0.60 m` (+47.80% / +239 episodes over `v2`!).
+
+
+---
+
+## 9. RoboTwin 2.0 (SAPIEN, ALOHA-AgileX Dual-Arm, Pure RGB-D)
+
+- **Location**: Repo cloned to `/home/zju/robotdata/RoboTwin`, core assets (`embodiments.zip`, `objects.zip`) extracted, isolated conda env at `/home/zju/robotdata/conda_envs/robotwin` (`sapien==3.0.0b1`, `mplib==0.2.1`, `torch==2.4.1`, `open3d==0.18.0`). Zero edits to RoboTwin source files.
+- **Harness**: [`robotwin_rgbd/eval_robotwin_rgbd.py`](robotwin_rgbd/eval_robotwin_rgbd.py) — strictly strips everything except `head_camera`/`left_camera`/`right_camera` RGB + metric depth (meters) + OpenCV `K`/`cam2world` + dual-arm proprioception (`endpose`, `gripper`, `qpos`) + task name. Uses RoboTwin's built-in `MplibPlanner` (`plan_screw` -> `plan_pose`) purely as a kinematics/motion executor (runtime Curobo stub, raster shader fallback for Intel Vulkan).
+- **Policies**: [`robotwin_rgbd/policies/robotwin_rgbd_v6.py`](robotwin_rgbd/policies/robotwin_rgbd_v6.py), [`robotwin_rgbd/policies/robotwin_rgbd_v7.py`](robotwin_rgbd/policies/robotwin_rgbd_v7.py).
+
+### Iteration & Root-Cause Fixes
+1. **`v1` → `v2`**: Added table-grounding filter (`min_z <= table_z + 0.08`) to reject the floating left wrist camera mount (`[-0.234, -0.205, 0.944]`), and switched `pick_dual_bottles` to natural horizontal forward-facing grasp.
+   - `click_bell`: **5/5 (100.00%)**
+   - `grab_roller`: **0/5 → 5/5 (100.00%)**
+2. **`v3` (`stack_blocks_two` predicate fix)**: Task predicate requires **GREEN (`block2`) stacked on RED (`block1`)** (v2 had them reversed). Combined with cross-table center handover `[0.0, -0.05]`:
+   - `stack_blocks_two`: **0/5 → 5/5 (100.00%)**
+3. **`v6` / `v7` (height cap `z_max_off = 0.14`)**: Prevented bells/cups spawned directly beneath the left wrist camera from merging vertically into a single `0.232 m` cluster (`click_bell` `ep=009` fixed **19/20 → 20/20**).
+4. **In-progress tasks (diagnosed)**:
+   - `pick_dual_bottles`: **4/5 (80.00%)** smoke (v4), **4/10 (40.00%)** 10-ep (v6); remaining failures are `plan_screw`/`plan_pose` IK failures on horizontal pre-grasp staging (`ik_fails >= 2`).
+   - `place_empty_cup`: **4/10 (40.00%)** 10-ep (v6); cup/coaster RGB-D localization accuracy is **±1 mm**, cup rim grasp radius sweep confirmed **`r=0.022 m`** lifts cleanly (`+0.117 m, dxy=[-2, -7] mm`), single-arm episodes pass **4/4 (100%)**, while cross-midline handover and height-merging caused the remaining misses.
+
+### Verified 20-Episode Results (Pure RGB-D, Seeds 1000..1019)
+| Task | Policy | Episodes | Success Rate |
+| :--- | :---: | :---: | :---: |
+| `click_bell` | `robotwin_rgbd_v7` | 20 | **20/20 (100.00%)** |
+| `grab_roller` | `robotwin_rgbd_v6` | 20 | **20/20 (100.00%)** |
+| `stack_blocks_two` | `robotwin_rgbd_v6` | 20 | **17/20 (85.00%)** |
+| **Combined (3 tasks)** | — | **60** | **57/60 (95.00%)** |
+
+---
+
+## Round 3: RoboCasa365 Pure RGB-D Breakthrough (`0/10` → **`5/10 = 50.0%`** Smoke)
+- **Key bugs caught & fixed across `rc_rgbd_v1` → `v9`**:
+  1. `marble/granite.png` bad PNG CRC fixed permanently via PIL re-save (zero crashes).
+  2. `v1` detected the robot's own shoulder behind `base_pos` in `robot0_agentview_center` → transformed RGB-D point clouds into robot local base frame (`p_loc = R_base.T @ (p_w - base_pos)`) and filtered `x_loc > 0.42 m`, `dist_eef > 0.16 m`.
+  3. PandaOmron spawns with gripper pointing straight down (`z_eef=[0.24, 0.06, -0.97]`) → added `act[3:6]` orientation control to pitch horizontally forward (`z_eef=[0.999, 0.04, 0.00]`).
+  4. **Critical `HybridMobileBase` action-index bug**: `act[6]` is **`torso`** and `act[10]` is **`right_gripper`** (NOT the reverse!). Every `v1..v8` run launched the torso `+0.345 m` into the ceiling while trying to close the gripper! Fixed in `rc_rgbd_v9.py`.
+  5. Tightened protruding microwave vertical-handle filter (`p1 + 0.012 m`) and removed artificial `[0.56, 0.70]` Z clamp → achieved **±2–7 mm** X/Y handle precision across arbitrary kitchen world frames!
+  6. Added mobile-base-assisted hinge-arc pull (`-fd*0.62 + ld*0.36, base_vx=-0.45`) → **`OpenMicrowave` smoke test: `5/10 (50.00%)`, `avg_steps=117.2`**.

@@ -11,7 +11,7 @@
 - **零运行时大模型调用**。
 - **仅允许输入**：相机 RGB + 深度图 + 标定相机内外参 + 机械臂本体位姿 + 任务指令。
 
-## 跨仿真器纯视觉 RGB-D 总览（7 大平台）
+## 跨仿真器纯视觉 RGB-D 总览（8 大平台）
 
 | # | 仿真器 / 平台 | 套件 | 局数 | 成功率 | 策略 / 入口 |
 | :-: | :--- | :--- | :---: | :---: | :--- |
@@ -29,7 +29,8 @@
 | 12 | **Meta-World Pure RGB-D** (MuJoCo Sawyer) | `MT10`（10 任务，零 `obs[4:7]`） | 500 | **478/500 (95.60%)** | [`mt_rgbd_v11.py`](metaworld_rgbd/policies/mt_rgbd_v11.py) |
 | 13 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchPush-v4`（四目闭环 v6） | 500 | **462/500 (92.40%)** | [`fetch_rgbd/eval_fetch_rgbd_v6.py`](fetch_rgbd/eval_fetch_rgbd_v6.py) |
 | 14 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchSlide-v4`（双区间主动退臂 RGB-D v17） | 500 | **428/500 (85.60%)** | [`fetch_rgbd/eval_fetch_rgbd_v17.py`](fetch_rgbd/eval_fetch_rgbd_v17.py) |
-| 15 | **RoboCasa365** (MuJoCo PandaOmron 12-DOF) | `Open/Close Drawer & Cabinet` | 框架已就绪 | 进行中 | [`robocasa_rgbd/`](robocasa_rgbd/eval_robocasa_rgbd.py) |
+| 15 | **RoboTwin 2.0** (SAPIEN ALOHA-AgileX 双臂) | `click_bell`、`grab_roller`、`stack_blocks_two` | 60 | **57/60 (95.00%)** | [`robotwin_rgbd/`](robotwin_rgbd/eval_robotwin_rgbd.py) |
+| 16 | **RoboCasa365** (MuJoCo PandaOmron 12-DOF) | `OpenMicrowave`（冒烟验证，0→50%） | 10 | **5/10 (50.00%)** | [`rc_rgbd_v9.py`](robocasa_rgbd/policies/rc_rgbd_v9.py) |
 
 > 完整的迭代过程、Bug 排查与失败诊断记录见 [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md)。
 
