@@ -115,6 +115,7 @@ class CloseFridgeSkill:
         self.stage_step = 0
         self.doors: List[Dict[str, Any]] = []
         self.door_idx = 0
+        self.rescan_count = 0
         self.fd: Optional[np.ndarray] = None
         self.ld: Optional[np.ndarray] = None
         self.init_bp: Optional[np.ndarray] = None
@@ -165,7 +166,7 @@ class CloseFridgeSkill:
         if self.stage == "INIT":
             self._set("BACKUP")
         if self.stage == "BACKUP":
-            if self.stage_step >= 10:
+            if self.stage_step >= 14:
                 self.fd = R_b[:, 0].copy()
                 self.ld = R_b[:, 1].copy()
                 self.init_bp = bp.copy()
@@ -183,32 +184,48 @@ class CloseFridgeSkill:
         def to_loc(t: np.ndarray) -> np.ndarray:
             return R_b.T @ (t - eef)
 
+        # Always retreat behind the open door edge before strafing to the outside of the next door!
+        if self.stage == "RETREAT":
+            dx_b = float(np.dot(dp_w - bp, fd))
+            if dx_b >= 0.74 or self.stage_step >= 24:
+                self._set("ALIGN")
+            tgt_arm = dp_w - fd * 0.38
+            return arm_act(to_loc(tgt_arm), obs, grip=1.0, torso=0.0, gain=12.0, base_vx=-0.75, base_mode=1.0)
+
         if self.stage == "ALIGN":
-            # Move base slightly to the outside of the door edge
-            tgt_arm = dp_w - fd * 0.22 + ld * (side * 0.24)
-            dy_des = float(np.dot(dp_w + ld * (side * 0.18) - bp, ld))
-            bvy = float(np.clip(2.5 * dy_des, -0.65, 0.65))
-            if (abs(dy_des) < 0.12 and np.linalg.norm(eef - tgt_arm) < 0.08) or self.stage_step >= 35:
+            # Strafe to the OUTSIDE of the door while keeping arm safely behind its front edge
+            tgt_arm = dp_w - fd * 0.34 + ld * (side * 0.30)
+            dy_des = float(np.dot(dp_w + ld * (side * 0.24) - bp, ld))
+            bvy = float(np.clip(2.8 * dy_des, -0.70, 0.70))
+            if (abs(dy_des) < 0.12 and np.linalg.norm(eef - tgt_arm) < 0.09) or self.stage_step >= 30:
+                self._set("OUTSIDE_ADV")
+            return arm_act(to_loc(tgt_arm), obs, grip=1.0, torso=0.0, gain=15.0, base_vy=bvy, base_mode=1.0)
+
+        if self.stage == "OUTSIDE_ADV":
+            # Slide arm forward ALONG THE OUTSIDE of the open door before sweeping inward
+            tgt_arm = dp_w + fd * 0.06 + ld * (side * 0.26)
+            if np.linalg.norm(eef - tgt_arm) < 0.06 or self.stage_step >= 18:
                 self._set("SWEEP")
-            return arm_act(to_loc(tgt_arm), obs, grip=1.0, torso=0.0, gain=14.0, base_vy=bvy, base_mode=1.0)
+            return arm_act(to_loc(tgt_arm), obs, grip=1.0, torso=0.0, gain=16.0, base_vx=0.25, base_mode=1.0)
 
         if self.stage == "SWEEP":
             # Sweep FORWARD (+fd) and INWARD (-side * ld) with base assist
-            tgt_arm = dp_w + fd * 0.42 - ld * (side * 0.48)
+            tgt_arm = dp_w + fd * 0.48 - ld * (side * 0.52)
             bvy = -side * 0.45
-            if self.stage_step >= 65:
+            if self.stage_step >= 52:
                 self.door_idx += 1
                 if self.door_idx >= len(self.doors):
                     self._set("RESCAN")
                 else:
-                    self._set("ALIGN")
+                    self._set("RETREAT")
             return arm_act(to_loc(tgt_arm), obs, grip=1.0, torso=0.0, gain=16.0, base_vx=0.35, base_vy=bvy, base_mode=1.0)
 
         if self.stage == "RESCAN":
             err = self.init_bp - bp
-            bvx = float(np.clip(2.5 * np.dot(err, fd), -0.65, 0.65))
-            bvy = float(np.clip(2.5 * np.dot(err, ld), -0.65, 0.65))
+            bvx = float(np.clip(2.8 * np.dot(err, fd), -0.70, 0.70))
+            bvy = float(np.clip(2.8 * np.dot(err, ld), -0.70, 0.70))
             if (np.linalg.norm(err[:2]) < 0.10 and self.stage_step >= 12) or self.stage_step >= 35:
+                self.rescan_count += 1
                 self.doors = self._detect_open_doors(obs)
                 self.door_idx = 0
                 self._set("ALIGN")

@@ -43,26 +43,44 @@ class TurnOnMicrowaveSkill:
         self.fd: Optional[np.ndarray] = None
         self.ld: Optional[np.ndarray] = None
         self.torso_cmd = 0.0
-        # Dense 4x4 grid (3.5cm Y x 2.8cm Z spacing) covering [-0.06..-0.20] x [-0.08..-0.18]
-        # Every poke takes ~24 steps -> all 16 pokes fit inside official 450-step horizon!
-        self.probes = [
-            (-0.125, -0.140),
-            (-0.090, -0.140),
-            (-0.160, -0.140),
-            (-0.195, -0.115),
-            (-0.125, -0.112),
-            (-0.090, -0.112),
-            (-0.160, -0.112),
-            (-0.195, -0.145),
-            (-0.125, -0.168),
-            (-0.090, -0.168),
-            (-0.160, -0.168),
-            (-0.195, -0.085),
-            (-0.125, -0.084),
-            (-0.090, -0.084),
-            (-0.160, -0.084),
-            (-0.060, -0.135),
+        # Counter-mounted vs high-mounted 4x4 grids (all 16 pokes fit inside 450-step horizon)
+        self.probes_low = [
+            (-0.105, -0.148),
+            (-0.065, -0.148),
+            (-0.145, -0.148),
+            (-0.180, -0.120),
+            (-0.105, -0.180),
+            (-0.065, -0.180),
+            (-0.145, -0.180),
+            (-0.180, -0.150),
+            (-0.105, -0.120),
+            (-0.065, -0.120),
+            (-0.145, -0.120),
+            (-0.180, -0.180),
+            (-0.105, -0.200),
+            (-0.065, -0.200),
+            (-0.145, -0.200),
+            (-0.180, -0.095),
         ]
+        self.probes_high = [
+            (-0.145, -0.075),
+            (-0.185, -0.075),
+            (-0.105, -0.075),
+            (-0.065, -0.075),
+            (-0.145, -0.105),
+            (-0.185, -0.105),
+            (-0.105, -0.105),
+            (-0.065, -0.105),
+            (-0.145, -0.135),
+            (-0.185, -0.135),
+            (-0.105, -0.135),
+            (-0.065, -0.135),
+            (-0.145, -0.045),
+            (-0.185, -0.045),
+            (-0.105, -0.045),
+            (-0.065, -0.045),
+        ]
+        self.probes = self.probes_low
         self.probe_idx = 0
 
     def _set(self, s: str) -> None:
@@ -96,46 +114,54 @@ class TurnOnMicrowaveSkill:
                 self.fd = R_b[:, 0].copy()
                 self.ld = R_b[:, 1].copy()
                 z_loc = float(hp[2] - bp[2])
-                self.torso_cmd = 0.50 if z_loc > 0.80 else 0.0
+                if z_loc > 0.80:
+                    self.z_des = np.array([0.85, 0.0, 0.52])
+                    self.probes = self.probes_high
+                else:
+                    self.z_des = np.array([0.65, 0.0, -0.76])
+                    self.probes = self.probes_low
                 self.probe_idx = 0
                 self._set("STRAFE_RIGHT")
             return arm_act(np.zeros(3), obs, grip=1.0, torso=0.0, gain=2.0, base_vx=-0.7, base_mode=1.0)
 
         assert self.hp is not None and self.fd is not None and self.ld is not None
         hp, fd, ld = self.hp, self.fd, self.ld
+        z_des = getattr(self, "z_des", np.array([0.65, 0.0, -0.76]))
 
         def to_loc(t: np.ndarray) -> np.ndarray:
             return R_b.T @ (t - eef)
 
         if self.stage == "STRAFE_RIGHT":
-            dy_panel = float(np.dot((hp - ld * 0.13) - bp, ld))
-            if abs(dy_panel) < 0.08 or self.stage_step >= 16:
+            dx_b = float(np.dot(hp - bp, fd))
+            dy_panel = float(np.dot((hp - ld * 0.12) - bp, ld))
+            if (dx_b <= 0.52 and abs(dy_panel) < 0.08) or self.stage_step >= 20:
                 self._set("ALIGN")
+            bvx = 0.55 if dx_b > 0.52 else 0.0
             bvy = float(np.clip(3.0 * dy_panel, -0.6, 0.6))
-            tgt = hp - fd * 0.16 - ld * 0.13 + np.array([0.0, 0.0, -0.13])
-            return arm_act(to_loc(tgt), obs, grip=1.0, torso=self.torso_cmd, gain=14.0, base_vy=bvy, base_mode=1.0)
+            tgt = hp - fd * 0.16 - ld * 0.12 + np.array([0.0, 0.0, self.probes[0][1]])
+            return arm_act(to_loc(tgt), obs, grip=1.0, torso=0.0, gain=14.0, z_des_local=z_des, base_vx=bvx, base_vy=bvy, base_mode=1.0)
 
         dy, dz = self.probes[self.probe_idx % len(self.probes)]
         btn_w = hp + ld * dy + np.array([0.0, 0.0, dz])
 
         if self.stage == "ALIGN":
-            tgt = btn_w - fd * 0.055
-            if np.linalg.norm(eef - tgt) < 0.025 or self.stage_step >= 9:
+            tgt = btn_w - fd * 0.045
+            if np.linalg.norm(eef - tgt) < 0.022 or self.stage_step >= 10:
                 self._set("PRESS")
-            return arm_act(to_loc(tgt), obs, grip=1.0, torso=self.torso_cmd, gain=20.0, base_mode=-1.0)
+            return arm_act(to_loc(tgt), obs, grip=1.0, torso=0.0, gain=22.0, z_des_local=z_des, base_mode=-1.0)
 
         if self.stage == "PRESS":
-            tgt = btn_w + fd * 0.065
-            if self.stage_step >= 8:
+            tgt = btn_w + fd * 0.115
+            if self.stage_step >= 9:
                 self._set("RETRACT")
-            return arm_act(to_loc(tgt), obs, grip=1.0, torso=self.torso_cmd, gain=20.0, base_mode=-1.0)
+            return arm_act(to_loc(tgt), obs, grip=1.0, torso=0.0, gain=22.0, z_des_local=z_des, base_mode=-1.0)
 
-        # RETRACT >= 18 cm back so `gripper_button_far` triggers immediately!
-        tgt = btn_w - fd * 0.19
-        if np.linalg.norm(eef - tgt) < 0.04 or self.stage_step >= 8:
+        # RETRACT >= 28 cm back so `gripper_button_far` triggers immediately!
+        tgt = btn_w - fd * 0.29
+        if np.linalg.norm(eef - tgt) < 0.045 or self.stage_step >= 12:
             self.probe_idx += 1
             self._set("ALIGN")
-        return arm_act(to_loc(tgt), obs, grip=1.0, torso=self.torso_cmd, gain=20.0, base_mode=-1.0)
+        return arm_act(to_loc(tgt), obs, grip=1.0, torso=0.0, gain=22.0, z_des_local=z_des, base_mode=-1.0)
 
 
 class TurnOnSinkFaucetSkill:
@@ -158,16 +184,34 @@ class TurnOnSinkFaucetSkill:
     def _detect_spout_base(self, obs: Dict[str, Any]) -> np.ndarray:
         bp = obs["base_pos"]
         R_b = quat_xyzw_to_rotmat(obs["base_quat"])
-        pl, _ = get_local_pointcloud(obs, x_lim=(0.35, 0.95), y_lim=(-0.45, 0.45), z_lim=(0.34, 0.70))
+        pl, _ = get_local_pointcloud(obs, x_lim=(0.35, 0.90), y_lim=(-0.45, 0.45), z_lim=(0.30, 0.78))
         if len(pl) >= 20:
-            # Subtract backsplash wall behind the sink so only the protruding spout remains!
-            x_wall = float(np.percentile(pl[:, 0], 92))
-            spout = pl[(pl[:, 0] < x_wall - 0.045) & (pl[:, 2] > 0.36)]
-            if len(spout) >= 10:
-                x_base = float(np.percentile(spout[:, 0], 85))
-                y_med = float(np.median(spout[:, 1]))
-                return bp + R_b @ np.array([x_base, y_med, 0.320])
-        return bp + R_b @ np.array([0.69, -0.15, 0.320])
+            hi = pl[(pl[:, 2] > 0.42) & (pl[:, 2] < 0.75) & (pl[:, 0] > 0.45) & (pl[:, 0] < 0.78)]
+            if len(hi) > 900:
+                # Backsplash wall entered x < 0.78; trim rear wall plane
+                x_w = float(np.percentile(hi[:, 0], 90))
+                hi_trim = hi[hi[:, 0] < x_w - 0.03]
+                if len(hi_trim) >= 12:
+                    hi = hi_trim
+            if len(hi) >= 8:
+                z_top = float(np.percentile(hi[:, 2], 80))
+                top = hi[hi[:, 2] >= z_top]
+                y_sp = float(np.median(top[:, 1]))
+                col = pl[
+                    (np.abs(pl[:, 1] - y_sp) < 0.045)
+                    & (pl[:, 2] > 0.34)
+                    & (pl[:, 2] < 0.65)
+                    & (pl[:, 0] > 0.45)
+                    & (pl[:, 0] < 0.78)
+                ]
+                if len(col) > 400:
+                    x_w = float(np.percentile(col[:, 0], 90))
+                    col_trim = col[col[:, 0] < x_w - 0.03]
+                    if len(col_trim) >= 8:
+                        col = col_trim
+                x_sp = float(np.percentile(col[:, 0], 85)) if len(col) >= 5 else float(np.percentile(hi[:, 0], 85))
+                return bp + R_b @ np.array([x_sp, y_sp, 0.315])
+        return bp + R_b @ np.array([0.70, -0.10, 0.315])
 
     def __call__(self, obs: Dict[str, Any], step: int) -> np.ndarray:
         eef = obs["eef_pos"]
@@ -192,23 +236,25 @@ class TurnOnSinkFaucetSkill:
         def to_loc(t: np.ndarray) -> np.ndarray:
             return R_b.T @ (t - eef)
 
-        # Drive closer & align in Y so the faucet handle is comfortably inside arm reach
+        # Collinear with shoulder(0.05,0.90)->handle(0.70,0.32) vector [+0.75, 0, -0.66] for max reach!
+        z_down = np.array([0.75, 0.0, -0.66])
         if self.stage == "ADVANCE":
             dx = float(np.dot(sp - bp, fd))
             dy = float(np.dot((sp - ld * 0.08) - bp, ld))
-            if (dx <= 0.56 and abs(dy) < 0.08) or self.stage_step >= 20:
+            if (dx <= 0.56 and abs(dy) < 0.07) or self.stage_step >= 32:
                 self._set("PREP")
-            bvx = 0.50 if dx > 0.56 else 0.0
-            bvy = float(np.clip(2.5 * dy, -0.5, 0.5))
-            tgt = sp - fd * 0.14 - ld * 0.04 + np.array([0.0, 0.0, 0.10])
-            return arm_act(to_loc(tgt), obs, grip=1.0, torso=-0.45, gain=14.0, base_vx=bvx, base_vy=bvy, base_mode=1.0)
+            bvx = 0.65 if dx > 0.56 else 0.0
+            bvy = float(np.clip(2.8 * dy, -0.55, 0.55))
+            tgt = sp - fd * 0.14 - ld * 0.02 + np.array([0.0, 0.0, 0.12])
+            return arm_act(to_loc(tgt), obs, grip=1.0, torso=-1.0, gain=14.0, z_des_local=z_down, base_vx=bvx, base_vy=bvy, base_mode=1.0)
 
         sweeps = [
-            (sp + fd * 0.00 - ld * 0.02 + np.array([0, 0, 0.00]), sp + fd * 0.00 - ld * 0.24 + np.array([0, 0, 0.04])),
-            (sp + fd * 0.04 - ld * 0.02 + np.array([0, 0, 0.00]), sp + fd * 0.04 - ld * 0.24 + np.array([0, 0, 0.04])),
-            (sp - fd * 0.04 - ld * 0.02 + np.array([0, 0, 0.00]), sp - fd * 0.04 - ld * 0.24 + np.array([0, 0, 0.04])),
-            (sp + fd * 0.00 - ld * 0.02 + np.array([0, 0, 0.03]), sp + fd * 0.00 - ld * 0.24 + np.array([0, 0, 0.06])),
-            (sp + fd * 0.00 + ld * 0.02 + np.array([0, 0, 0.00]), sp + fd * 0.00 + ld * 0.24 + np.array([0, 0, 0.04])),
+            (sp + fd * 0.00 - ld * 0.02 + np.array([0, 0, 0.00]), sp + fd * 0.00 - ld * 0.24 + np.array([0, 0, 0.03])),
+            (sp + fd * 0.00 - ld * 0.02 + np.array([0, 0, -0.025]), sp + fd * 0.00 - ld * 0.24 + np.array([0, 0, 0.01])),
+            (sp + fd * 0.00 - ld * 0.02 + np.array([0, 0, 0.030]), sp + fd * 0.00 - ld * 0.24 + np.array([0, 0, 0.06])),
+            (sp - fd * 0.045 - ld * 0.02 + np.array([0, 0, 0.00]), sp - fd * 0.045 - ld * 0.24 + np.array([0, 0, 0.03])),
+            (sp + fd * 0.040 - ld * 0.02 + np.array([0, 0, 0.00]), sp + fd * 0.040 - ld * 0.24 + np.array([0, 0, 0.03])),
+            (sp + fd * 0.00 + ld * 0.02 + np.array([0, 0, 0.00]), sp + fd * 0.00 + ld * 0.24 + np.array([0, 0, 0.03])),
         ]
         p0, p1 = sweeps[self.sweep_idx % len(sweeps)]
 
@@ -216,17 +262,17 @@ class TurnOnSinkFaucetSkill:
             tgt = p0 + np.array([0.0, 0.0, 0.09])
             if np.linalg.norm(eef - tgt) < 0.04 or self.stage_step >= 26:
                 self._set("DROP")
-            return arm_act(to_loc(tgt), obs, grip=1.0, torso=-0.45, gain=16.0, base_mode=-1.0)
+            return arm_act(to_loc(tgt), obs, grip=1.0, torso=-1.0, gain=16.0, z_des_local=z_down, base_mode=-1.0)
 
         if self.stage == "DROP":
-            if np.linalg.norm(eef - p0) < 0.035 or self.stage_step >= 18:
+            if np.linalg.norm(eef - p0) < 0.03 or self.stage_step >= 22:
                 self._set("SWEEP")
-            return arm_act(to_loc(p0), obs, grip=1.0, torso=-0.45, gain=14.0, base_mode=-1.0)
+            return arm_act(to_loc(p0), obs, grip=1.0, torso=-1.0, gain=16.0, z_des_local=z_down, base_mode=-1.0)
 
         if np.linalg.norm(eef - p1) < 0.04 or self.stage_step >= 26:
             self.sweep_idx += 1
             self._set("PREP")
-        return arm_act(to_loc(p1), obs, grip=1.0, torso=-0.45, gain=14.0, base_mode=-1.0)
+        return arm_act(to_loc(p1), obs, grip=1.0, torso=-1.0, gain=16.0, z_des_local=z_down, base_mode=-1.0)
 
 
 class CloseToasterOvenDoorV2Skill:

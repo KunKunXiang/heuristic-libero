@@ -1,0 +1,1434 @@
+{
+  "CloseBlenderLid": {
+    "task": "CloseBlenderLid",
+    "num_demos": 106,
+    "sub_instructions": {
+      "Close the lid blender by securely placing the lid on top.": 106
+    },
+    "steps_median": 338.5,
+    "steps_p25_p75": [
+      302.25,
+      379.5
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -5.829439646288049e-05,
+      2.2439423069230595e-05
+    ],
+    "base_dy_min_max_median": [
+      -8.697326120516838e-05,
+      5.226956899747275e-05
+    ],
+    "base_dyaw_end_median_deg": -4.073657999511937e-05,
+    "grip_closed_frac_median": 0.5087012446563008,
+    "grip_toggles_median": 2.0,
+    "eef_min_median": [
+      0.076,
+      -0.252,
+      0.257
+    ],
+    "eef_max_median": [
+      0.348,
+      0.166,
+      0.763
+    ],
+    "eef_phases_median": [
+      [
+        0.247,
+        -0.006,
+        0.597
+      ],
+      [
+        0.283,
+        -0.137,
+        0.291
+      ],
+      [
+        0.22,
+        -0.033,
+        0.621
+      ],
+      [
+        0.319,
+        0.062,
+        0.697
+      ],
+      [
+        0.09,
+        0.013,
+        0.721
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.593,
+      0.119,
+      -0.796
+    ],
+    "tool_x_axis_mid_mean": [
+      0.842,
+      0.069,
+      0.535
+    ]
+  },
+  "CloseFridge": {
+    "task": "CloseFridge",
+    "num_demos": 106,
+    "sub_instructions": {
+      "Close the fridge doors.": 53,
+      "Close the fridge door.": 53
+    },
+    "steps_median": 260.0,
+    "steps_p25_p75": [
+      166.5,
+      320.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -0.0027775670582074123,
+      1.7982759708171428e-05
+    ],
+    "base_dy_min_max_median": [
+      -0.00018986559633787958,
+      0.00019000112515211374
+    ],
+    "base_dyaw_end_median_deg": 7.361724437812e-05,
+    "grip_closed_frac_median": 0.0,
+    "grip_toggles_median": 0.0,
+    "eef_min_median": [
+      -0.019,
+      -0.479,
+      0.517
+    ],
+    "eef_max_median": [
+      0.595,
+      0.402,
+      0.7
+    ],
+    "eef_phases_median": [
+      [
+        0.247,
+        -0.003,
+        0.596
+      ],
+      [
+        0.193,
+        -0.339,
+        0.598
+      ],
+      [
+        0.278,
+        -0.193,
+        0.607
+      ],
+      [
+        0.284,
+        0.219,
+        0.596
+      ],
+      [
+        0.58,
+        0.067,
+        0.58
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.945,
+      0.193,
+      -0.265
+    ],
+    "tool_x_axis_mid_mean": [
+      0.377,
+      -0.698,
+      0.609
+    ]
+  },
+  "CloseToasterOvenDoor": {
+    "task": "CloseToasterOvenDoor",
+    "num_demos": 110,
+    "sub_instructions": {
+      "Close the toaster oven door.": 110
+    },
+    "steps_median": 179.0,
+    "steps_p25_p75": [
+      155.25,
+      198.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -0.00022247879789969778,
+      8.549728104017459e-06
+    ],
+    "base_dy_min_max_median": [
+      -0.00011557117813689455,
+      9.239692463579146e-05
+    ],
+    "base_dyaw_end_median_deg": 0.0003158815911324514,
+    "grip_closed_frac_median": 0.0,
+    "grip_toggles_median": 0.0,
+    "eef_min_median": [
+      0.128,
+      -0.022,
+      0.247
+    ],
+    "eef_max_median": [
+      0.394,
+      0.235,
+      0.601
+    ],
+    "eef_phases_median": [
+      [
+        0.247,
+        -0.003,
+        0.594
+      ],
+      [
+        0.141,
+        0.2,
+        0.392
+      ],
+      [
+        0.193,
+        0.168,
+        0.263
+      ],
+      [
+        0.265,
+        0.152,
+        0.398
+      ],
+      [
+        0.393,
+        0.146,
+        0.48
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.826,
+      0.148,
+      -0.544
+    ],
+    "tool_x_axis_mid_mean": [
+      0.369,
+      -0.036,
+      0.929
+    ]
+  },
+  "CoffeeSetupMug": {
+    "task": "CoffeeSetupMug",
+    "num_demos": 105,
+    "sub_instructions": {
+      "Pick the mug from the counter and place it under the coffee machine dispenser.": 105
+    },
+    "steps_median": 217.0,
+    "steps_p25_p75": [
+      194.0,
+      248.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -5.389970456308019e-05,
+      8.497955763953573e-06
+    ],
+    "base_dy_min_max_median": [
+      -7.725224883139312e-05,
+      3.66020367208504e-05
+    ],
+    "base_dyaw_end_median_deg": -0.0008355334575608758,
+    "grip_closed_frac_median": 0.3277310924369748,
+    "grip_toggles_median": 2.0,
+    "eef_min_median": [
+      0.138,
+      -0.251,
+      0.265
+    ],
+    "eef_max_median": [
+      0.358,
+      0.016,
+      0.598
+    ],
+    "eef_phases_median": [
+      [
+        0.248,
+        -0.004,
+        0.597
+      ],
+      [
+        0.227,
+        -0.095,
+        0.321
+      ],
+      [
+        0.262,
+        -0.061,
+        0.281
+      ],
+      [
+        0.353,
+        -0.078,
+        0.306
+      ],
+      [
+        0.141,
+        -0.228,
+        0.441
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.38,
+      0.698,
+      -0.606
+    ],
+    "tool_x_axis_mid_mean": [
+      0.286,
+      0.428,
+      0.857
+    ]
+  },
+  "NavigateKitchen": {
+    "task": "NavigateKitchen",
+    "num_demos": 503,
+    "sub_instructions": {
+      "Navigate to the fridge.": 46,
+      "Navigate to the microwave.": 43,
+      "Navigate to the sink.": 44,
+      "Navigate to the dishwasher.": 49,
+      "Navigate to the toaster oven.": 54,
+      "Navigate to the toaster.": 31,
+      "Navigate to the electric kettle.": 36,
+      "Navigate to the range hood.": 14,
+      "Navigate to the stove.": 59,
+      "Navigate to the stand mixer.": 61,
+      "Navigate to the coffee machine.": 55,
+      "Navigate to the shelves.": 3,
+      "Navigate to the oven.": 8
+    },
+    "steps_median": 151.0,
+    "steps_p25_p75": [
+      122.5,
+      190.0
+    ],
+    "base_active_frac_median": 0.8877005347593583,
+    "base_dx_min_max_median": [
+      -1.3870171146506218,
+      3.8478386873912585e-05
+    ],
+    "base_dy_min_max_median": [
+      -0.3924003628994496,
+      0.37688504675357043
+    ],
+    "base_dyaw_end_median_deg": 1.6334314289819227,
+    "grip_closed_frac_median": 0.0,
+    "grip_toggles_median": 0.0,
+    "eef_min_median": [
+      0.095,
+      -0.022,
+      0.589
+    ],
+    "eef_max_median": [
+      0.248,
+      0.007,
+      0.604
+    ],
+    "eef_phases_median": [
+      [
+        0.247,
+        -0.005,
+        0.595
+      ],
+      [
+        0.103,
+        -0.008,
+        0.597
+      ],
+      [
+        0.101,
+        -0.007,
+        0.597
+      ],
+      [
+        0.101,
+        -0.006,
+        0.597
+      ],
+      [
+        0.1,
+        -0.008,
+        0.596
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.352,
+      0.044,
+      -0.935
+    ],
+    "tool_x_axis_mid_mean": [
+      0.933,
+      0.054,
+      0.355
+    ]
+  },
+  "OpenCabinet": {
+    "task": "OpenCabinet",
+    "num_demos": 107,
+    "sub_instructions": {
+      "Open the cabinet door.": 33,
+      "Open the cabinet doors.": 74
+    },
+    "steps_median": 375.0,
+    "steps_p25_p75": [
+      243.0,
+      429.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -0.00021336541870088966,
+      3.4959888180381844e-05
+    ],
+    "base_dy_min_max_median": [
+      -0.00030190426411784026,
+      0.00023004331309953518
+    ],
+    "base_dyaw_end_median_deg": -0.001646918478972427,
+    "grip_closed_frac_median": 0.1724137931034483,
+    "grip_toggles_median": 4.0,
+    "eef_min_median": [
+      -0.022,
+      -0.353,
+      0.598
+    ],
+    "eef_max_median": [
+      0.405,
+      0.364,
+      0.882
+    ],
+    "eef_phases_median": [
+      [
+        0.245,
+        -0.005,
+        0.598
+      ],
+      [
+        0.246,
+        -0.013,
+        0.852
+      ],
+      [
+        0.138,
+        -0.104,
+        0.819
+      ],
+      [
+        0.245,
+        0.051,
+        0.847
+      ],
+      [
+        0.103,
+        0.313,
+        0.8
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.974,
+      -0.217,
+      -0.067
+    ],
+    "tool_x_axis_mid_mean": [
+      0.21,
+      0.004,
+      0.978
+    ]
+  },
+  "OpenDrawer": {
+    "task": "OpenDrawer",
+    "num_demos": 102,
+    "sub_instructions": {
+      "Open the left drawer.": 44,
+      "Open the right drawer.": 58
+    },
+    "steps_median": 202.0,
+    "steps_p25_p75": [
+      185.0,
+      215.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -0.0001979195567654835,
+      7.935083818341263e-06
+    ],
+    "base_dy_min_max_median": [
+      -7.755901081099164e-05,
+      5.84034370235205e-05
+    ],
+    "base_dyaw_end_median_deg": 0.000697470652319428,
+    "grip_closed_frac_median": 0.3389244223991646,
+    "grip_toggles_median": 1.0,
+    "eef_min_median": [
+      -0.207,
+      -0.464,
+      0.046
+    ],
+    "eef_max_median": [
+      0.289,
+      0.005,
+      0.598
+    ],
+    "eef_phases_median": [
+      [
+        0.246,
+        -0.005,
+        0.597
+      ],
+      [
+        0.027,
+        -0.316,
+        0.357
+      ],
+      [
+        0.183,
+        -0.407,
+        0.145
+      ],
+      [
+        0.283,
+        -0.453,
+        0.06
+      ],
+      [
+        -0.207,
+        -0.45,
+        0.066
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.947,
+      0.042,
+      -0.317
+    ],
+    "tool_x_axis_mid_mean": [
+      0.053,
+      -0.307,
+      -0.95
+    ]
+  },
+  "OpenStandMixerHead": {
+    "task": "OpenStandMixerHead",
+    "num_demos": 109,
+    "sub_instructions": {
+      "Open the stand mixer head.": 109
+    },
+    "steps_median": 114.0,
+    "steps_p25_p75": [
+      106.0,
+      121.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -9.670402847413684e-05,
+      2.0939500406729146e-05
+    ],
+    "base_dy_min_max_median": [
+      -2.75733371572226e-05,
+      0.0003467427115535493
+    ],
+    "base_dyaw_end_median_deg": -0.0008307029426081939,
+    "grip_closed_frac_median": 0.0,
+    "grip_toggles_median": 0.0,
+    "eef_min_median": [
+      0.127,
+      -0.21,
+      0.457
+    ],
+    "eef_max_median": [
+      0.309,
+      0.179,
+      0.681
+    ],
+    "eef_phases_median": [
+      [
+        0.247,
+        -0.006,
+        0.597
+      ],
+      [
+        0.201,
+        0.176,
+        0.509
+      ],
+      [
+        0.296,
+        0.144,
+        0.487
+      ],
+      [
+        0.298,
+        -0.008,
+        0.649
+      ],
+      [
+        0.141,
+        -0.187,
+        0.666
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.329,
+      -0.626,
+      -0.707
+    ],
+    "tool_x_axis_mid_mean": [
+      0.389,
+      -0.554,
+      0.736
+    ]
+  },
+  "PickPlaceCounterToCabinet": {
+    "task": "PickPlaceCounterToCabinet",
+    "num_demos": 108,
+    "sub_instructions": {
+      "Pick the cereal from the counter and place it in the cabinet.": 2,
+      "Pick the juice from the counter and place it in the cabinet.": 1,
+      "Pick the mayonnaise from the counter and place it in the cabinet.": 1,
+      "Pick the avocado from the counter and place it in the cabinet.": 3,
+      "Pick the apple from the counter and place it in the cabinet.": 2,
+      "Pick the fish from the counter and place it in the cabinet.": 2,
+      "Pick the lemon wedge from the counter and place it in the cabinet.": 1,
+      "Pick the rolling pin from the counter and place it in the cabinet.": 2,
+      "Pick the sugar cube from the counter and place it in the cabinet.": 1,
+      "Pick the salt and pepper shaker from the counter and place it in the cabinet.": 2,
+      "Pick the can from the counter and place it in the cabinet.": 1,
+      "Pick the mango from the counter and place it in the cabinet.": 1,
+      "Pick the peeler from the counter and place it in the cabinet.": 2,
+      "Pick the pot from the counter and place it in the cabinet.": 2,
+      "Pick the jam from the counter and place it in the cabinet.": 1,
+      "Pick the hotdog bun from the counter and place it in the cabinet.": 1,
+      "Pick the bar soap from the counter and place it in the cabinet.": 1,
+      "Pick the syrup bottle from the counter and place it in the cabinet.": 1,
+      "Pick the eggplant from the counter and place it in the cabinet.": 1,
+      "Pick the banana from the counter and place it in the cabinet.": 1,
+      "Pick the milk from the counter and place it in the cabinet.": 2,
+      "Pick the tongs from the counter and place it in the cabinet.": 3,
+      "Pick the baguette from the counter and place it in the cabinet.": 2,
+      "Pick the cookie dough ball from the counter and place it in the cabinet.": 6,
+      "Pick the colander from the counter and place it in the cabinet.": 1,
+      "Pick the cream cheese stick from the counter and place it in the cabinet.": 3,
+      "Pick the liquor from the counter and place it in the cabinet.": 2,
+      "Pick the mushroom from the counter and place it in the cabinet.": 1,
+      "Pick the teapot from the counter and place it in the cabinet.": 2,
+      "Pick the soap dispenser from the counter and place it in the cabinet.": 1,
+      "Pick the egg from the counter and place it in the cabinet.": 2,
+      "Pick the whisk from the counter and place it in the cabinet.": 1,
+      "Pick the bowl from the counter and place it in the cabinet.": 1,
+      "Pick the kettle from the counter and place it in the cabinet.": 2,
+      "Pick the onion from the counter and place it in the cabinet.": 1,
+      "Pick the squash from the counter and place it in the cabinet.": 2,
+      "Pick the pear from the counter and place it in the cabinet.": 6,
+      "Pick the bar from the counter and place it in the cabinet.": 1,
+      "Pick the aluminum foil from the counter and place it in the cabinet.": 2,
+      "Pick the bell pepper from the counter and place it in the cabinet.": 1,
+      "Pick the boxed drink from the counter and place it in the cabinet.": 1,
+      "Pick the lime from the counter and place it in the cabinet.": 2,
+      "Pick the condiment bottle from the counter and place it in the cabinet.": 2,
+      "Pick the carrot from the counter and place it in the cabinet.": 3,
+      "Pick the candle from the counter and place it in the cabinet.": 1,
+      "Pick the tangerine from the counter and place it in the cabinet.": 1,
+      "Pick the turmeric from the counter and place it in the cabinet.": 1,
+      "Pick the cinnamon from the counter and place it in the cabinet.": 1,
+      "Pick the canned food from the counter and place it in the cabinet.": 1,
+      "Pick the pitcher from the counter and place it in the cabinet.": 1,
+      "Pick the bottled drink from the counter and place it in the cabinet.": 1,
+      "Pick the yogurt from the counter and place it in the cabinet.": 1,
+      "Pick the cheese from the counter and place it in the cabinet.": 2,
+      "Pick the garlic from the counter and place it in the cabinet.": 2,
+      "Pick the cake from the counter and place it in the cabinet.": 1,
+      "Pick the dish brush from the counter and place it in the cabinet.": 1,
+      "Pick the mug from the counter and place it in the cabinet.": 1,
+      "Pick the corn from the counter and place it in the cabinet.": 2,
+      "Pick the ladle from the counter and place it in the cabinet.": 2,
+      "Pick the broccoli from the counter and place it in the cabinet.": 1,
+      "Pick the sponge from the counter and place it in the cabinet.": 2,
+      "Pick the peach from the counter and place it in the cabinet.": 1,
+      "Pick the croissant from the counter and place it in the cabinet.": 1,
+      "Pick the tupperware from the counter and place it in the cabinet.": 1,
+      "Pick the boxed food from the counter and place it in the cabinet.": 1,
+      "Pick the wooden spoon from the counter and place it in the cabinet.": 1,
+      "Pick the water bottle from the counter and place it in the cabinet.": 1,
+      "Pick the shrimp from the counter and place it in the cabinet.": 1
+    },
+    "steps_median": 219.5,
+    "steps_p25_p75": [
+      198.75,
+      252.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -9.354080221566936e-05,
+      2.575890649183941e-05
+    ],
+    "base_dy_min_max_median": [
+      -6.203515397566198e-05,
+      4.0517027660199515e-05
+    ],
+    "base_dyaw_end_median_deg": -0.00029727695469055894,
+    "grip_closed_frac_median": 0.4657276995305164,
+    "grip_toggles_median": 2.0,
+    "eef_min_median": [
+      0.098,
+      -0.097,
+      0.238
+    ],
+    "eef_max_median": [
+      0.549,
+      0.068,
+      0.846
+    ],
+    "eef_phases_median": [
+      [
+        0.246,
+        -0.005,
+        0.595
+      ],
+      [
+        0.366,
+        -0.023,
+        0.295
+      ],
+      [
+        0.162,
+        0.001,
+        0.607
+      ],
+      [
+        0.476,
+        0.01,
+        0.777
+      ],
+      [
+        0.187,
+        -0.034,
+        0.55
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.845,
+      0.117,
+      -0.521
+    ],
+    "tool_x_axis_mid_mean": [
+      0.511,
+      -0.163,
+      0.844
+    ]
+  },
+  "PickPlaceCounterToStove": {
+    "task": "PickPlaceCounterToStove",
+    "num_demos": 108,
+    "sub_instructions": {
+      "Pick the onion from the plate and place it in the pan.": 7,
+      "Pick the carrot from the plate and place it in the pan.": 7,
+      "Pick the eggplant from the plate and place it in the pan.": 5,
+      "Pick the broccoli from the plate and place it in the pan.": 9,
+      "Pick the cream cheese stick from the plate and place it in the pan.": 5,
+      "Pick the corn from the plate and place it in the pan.": 5,
+      "Pick the egg from the plate and place it in the pan.": 5,
+      "Pick the bell pepper from the plate and place it in the pan.": 2,
+      "Pick the fish from the plate and place it in the pan.": 9,
+      "Pick the squash from the plate and place it in the pan.": 7,
+      "Pick the chicken drumstick from the plate and place it in the pan.": 2,
+      "Pick the garlic from the plate and place it in the pan.": 4,
+      "Pick the lemon wedge from the plate and place it in the pan.": 3,
+      "Pick the mushroom from the plate and place it in the pan.": 5,
+      "Pick the marshmallow from the plate and place it in the pan.": 4,
+      "Pick the sweet potato from the plate and place it in the pan.": 2,
+      "Pick the steak from the plate and place it in the pan.": 2,
+      "Pick the hotdog bun from the plate and place it in the pan.": 5,
+      "Pick the mango from the plate and place it in the pan.": 3,
+      "Pick the potato from the plate and place it in the pan.": 2,
+      "Pick the lemon from the plate and place it in the pan.": 1,
+      "Pick the hot dog from the plate and place it in the pan.": 1,
+      "Pick the kebab skewer from the plate and place it in the pan.": 4,
+      "Pick the tomato from the plate and place it in the pan.": 4,
+      "Pick the apple from the plate and place it in the pan.": 2,
+      "Pick the cheese from the plate and place it in the pan.": 2,
+      "Pick the lime from the plate and place it in the pan.": 1
+    },
+    "steps_median": 216.0,
+    "steps_p25_p75": [
+      204.75,
+      238.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -2.2844915105758162e-05,
+      1.1798906387814533e-05
+    ],
+    "base_dy_min_max_median": [
+      -3.7737299875117123e-05,
+      4.2470981799945974e-05
+    ],
+    "base_dyaw_end_median_deg": -3.055307833667661e-05,
+    "grip_closed_frac_median": 0.37773397165117806,
+    "grip_toggles_median": 2.0,
+    "eef_min_median": [
+      0.174,
+      -0.416,
+      0.247
+    ],
+    "eef_max_median": [
+      0.535,
+      0.332,
+      0.598
+    ],
+    "eef_phases_median": [
+      [
+        0.246,
+        -0.006,
+        0.596
+      ],
+      [
+        0.249,
+        -0.336,
+        0.378
+      ],
+      [
+        0.333,
+        -0.289,
+        0.37
+      ],
+      [
+        0.484,
+        -0.072,
+        0.34
+      ],
+      [
+        0.275,
+        -0.127,
+        0.498
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.432,
+      -0.002,
+      -0.902
+    ],
+    "tool_x_axis_mid_mean": [
+      0.887,
+      0.05,
+      0.46
+    ]
+  },
+  "PickPlaceDrawerToCounter": {
+    "task": "PickPlaceDrawerToCounter",
+    "num_demos": 103,
+    "sub_instructions": {
+      "Pick the wooden spoon from the drawer and place it on the counter.": 9,
+      "Pick the pizza cutter from the drawer and place it on the counter.": 13,
+      "Pick the dish brush from the drawer and place it on the counter.": 18,
+      "Pick the peeler from the drawer and place it on the counter.": 10,
+      "Pick the whisk from the drawer and place it on the counter.": 9,
+      "Pick the measuring cup from the drawer and place it on the counter.": 12,
+      "Pick the rolling pin from the drawer and place it on the counter.": 11,
+      "Pick the tongs from the drawer and place it on the counter.": 14,
+      "Pick the ladle from the drawer and place it on the counter.": 7
+    },
+    "steps_median": 307.0,
+    "steps_p25_p75": [
+      272.5,
+      348.5
+    ],
+    "base_active_frac_median": 0.10774410774410774,
+    "base_dx_min_max_median": [
+      -0.07779408855200837,
+      1.096652634722807e-05
+    ],
+    "base_dy_min_max_median": [
+      -0.002243659900915319,
+      0.000214321915783408
+    ],
+    "base_dyaw_end_median_deg": -0.0013571377095160716,
+    "grip_closed_frac_median": 0.26480836236933797,
+    "grip_toggles_median": 2.0,
+    "eef_min_median": [
+      0.158,
+      -0.314,
+      0.006
+    ],
+    "eef_max_median": [
+      0.563,
+      0.251,
+      0.597
+    ],
+    "eef_phases_median": [
+      [
+        0.248,
+        -0.003,
+        0.596
+      ],
+      [
+        0.272,
+        -0.032,
+        0.283
+      ],
+      [
+        0.343,
+        -0.08,
+        0.166
+      ],
+      [
+        0.422,
+        -0.042,
+        0.356
+      ],
+      [
+        0.259,
+        0.021,
+        0.506
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      -0.014,
+      0.014,
+      -1.0
+    ],
+    "tool_x_axis_mid_mean": [
+      0.993,
+      0.108,
+      -0.048
+    ]
+  },
+  "PickPlaceSinkToCounter": {
+    "task": "PickPlaceSinkToCounter",
+    "num_demos": 108,
+    "sub_instructions": {
+      "Pick the squash from the sink and place it on the plate located on the counter.": 4,
+      "Pick the orange from the sink and place it on the plate located on the counter.": 4,
+      "Pick the lime from the sink and place it on the plate located on the counter.": 7,
+      "Pick the lemon from the sink and place it on the plate located on the counter.": 6,
+      "Pick the garlic from the sink and place it on the plate located on the counter.": 2,
+      "Pick the eggplant from the sink and place it on the plate located on the counter.": 6,
+      "Pick the milk from the sink and place it on the plate located on the counter.": 3,
+      "Pick the mango from the sink and place it on the plate located on the counter.": 1,
+      "Pick the cream cheese stick from the sink and place it on the plate located on the counter.": 3,
+      "Pick the potato from the sink and place it on the plate located on the counter.": 2,
+      "Pick the kiwi from the sink and place it on the plate located on the counter.": 3,
+      "Pick the onion from the sink and place it on the plate located on the counter.": 5,
+      "Pick the chicken drumstick from the sink and place it on the plate located on the counter.": 1,
+      "Pick the tangerine from the sink and place it on the plate located on the counter.": 4,
+      "Pick the apple from the sink and place it on the plate located on the counter.": 3,
+      "Pick the egg from the sink and place it on the plate located on the counter.": 3,
+      "Pick the yogurt from the sink and place it on the plate located on the counter.": 3,
+      "Pick the sweet potato from the sink and place it on the plate located on the counter.": 2,
+      "Pick the bell pepper from the sink and place it on the plate located on the counter.": 7,
+      "Pick the lemon wedge from the sink and place it on the plate located on the counter.": 5,
+      "Pick the pear from the sink and place it on the plate located on the counter.": 2,
+      "Pick the broccoli from the sink and place it on the plate located on the counter.": 2,
+      "Pick the mushroom from the sink and place it on the plate located on the counter.": 2,
+      "Pick the fish from the sink and place it on the plate located on the counter.": 2,
+      "Pick the avocado from the sink and place it on the plate located on the counter.": 5,
+      "Pick the peach from the sink and place it on the plate located on the counter.": 5,
+      "Pick the carrot from the sink and place it on the plate located on the counter.": 4,
+      "Pick the cucumber from the sink and place it on the plate located on the counter.": 3,
+      "Pick the tomato from the sink and place it on the plate located on the counter.": 1,
+      "Pick the corn from the sink and place it on the plate located on the counter.": 1,
+      "Pick the banana from the sink and place it on the plate located on the counter.": 3,
+      "Pick the cheese from the sink and place it on the plate located on the counter.": 4
+    },
+    "steps_median": 239.5,
+    "steps_p25_p75": [
+      214.0,
+      273.25
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -5.2052360712490926e-05,
+      1.2996198476089668e-05
+    ],
+    "base_dy_min_max_median": [
+      -6.125339333298996e-05,
+      4.9270740571480985e-05
+    ],
+    "base_dyaw_end_median_deg": 0.0004242233132551261,
+    "grip_closed_frac_median": 0.39174972314507195,
+    "grip_toggles_median": 2.0,
+    "eef_min_median": [
+      0.105,
+      -0.451,
+      0.055
+    ],
+    "eef_max_median": [
+      0.538,
+      0.217,
+      0.598
+    ],
+    "eef_phases_median": [
+      [
+        0.247,
+        -0.004,
+        0.596
+      ],
+      [
+        0.423,
+        0.006,
+        0.192
+      ],
+      [
+        0.47,
+        0.006,
+        0.177
+      ],
+      [
+        0.306,
+        -0.384,
+        0.329
+      ],
+      [
+        0.107,
+        -0.222,
+        0.536
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.231,
+      0.023,
+      -0.973
+    ],
+    "tool_x_axis_mid_mean": [
+      0.96,
+      -0.178,
+      0.217
+    ]
+  },
+  "PickPlaceToasterToCounter": {
+    "task": "PickPlaceToasterToCounter",
+    "num_demos": 105,
+    "sub_instructions": {
+      "Place the toasted item on a plate.": 105
+    },
+    "steps_median": 242.0,
+    "steps_p25_p75": [
+      209.0,
+      295.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -0.0005473281329737941,
+      2.1595698557216855e-05
+    ],
+    "base_dy_min_max_median": [
+      -0.0002661091174483087,
+      0.0001916556756642797
+    ],
+    "base_dyaw_end_median_deg": -0.014556634218581747,
+    "grip_closed_frac_median": 0.463768115942029,
+    "grip_toggles_median": 2.0,
+    "eef_min_median": [
+      0.09,
+      -0.088,
+      0.324
+    ],
+    "eef_max_median": [
+      0.579,
+      0.107,
+      0.621
+    ],
+    "eef_phases_median": [
+      [
+        0.246,
+        -0.004,
+        0.595
+      ],
+      [
+        0.485,
+        0.011,
+        0.475
+      ],
+      [
+        0.501,
+        0.006,
+        0.514
+      ],
+      [
+        0.259,
+        0.028,
+        0.365
+      ],
+      [
+        0.092,
+        0.011,
+        0.581
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.787,
+      0.028,
+      -0.617
+    ],
+    "tool_x_axis_mid_mean": [
+      0.629,
+      0.039,
+      0.777
+    ]
+  },
+  "SlideDishwasherRack": {
+    "task": "SlideDishwasherRack",
+    "num_demos": 100,
+    "sub_instructions": {
+      "Fully slide the top dishwasher rack in.": 61,
+      "Fully slide the top dishwasher rack out.": 39
+    },
+    "steps_median": 186.5,
+    "steps_p25_p75": [
+      169.75,
+      206.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -0.00012913592988043153,
+      9.231567019164691e-06
+    ],
+    "base_dy_min_max_median": [
+      -2.830162468496459e-05,
+      5.9891389311346344e-05
+    ],
+    "base_dyaw_end_median_deg": 7.311258701358963e-06,
+    "grip_closed_frac_median": 0.0,
+    "grip_toggles_median": 0.0,
+    "eef_min_median": [
+      0.061,
+      -0.368,
+      -0.143
+    ],
+    "eef_max_median": [
+      0.385,
+      0.011,
+      0.597
+    ],
+    "eef_phases_median": [
+      [
+        0.246,
+        -0.005,
+        0.596
+      ],
+      [
+        0.075,
+        -0.236,
+        0.303
+      ],
+      [
+        0.111,
+        -0.307,
+        0.047
+      ],
+      [
+        0.256,
+        -0.344,
+        -0.099
+      ],
+      [
+        0.332,
+        -0.326,
+        -0.128
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.234,
+      -0.145,
+      -0.961
+    ],
+    "tool_x_axis_mid_mean": [
+      0.962,
+      -0.074,
+      0.262
+    ]
+  },
+  "TurnOffStove": {
+    "task": "TurnOffStove",
+    "num_demos": 109,
+    "sub_instructions": {
+      "Turn off the center burner of the stove.": 2,
+      "Turn off the front left burner of the stove.": 36,
+      "Turn off the rear right burner of the stove.": 25,
+      "Turn off the front right burner of the stove.": 21,
+      "Turn off the rear left burner of the stove.": 19,
+      "Turn off the front center burner of the stove.": 4,
+      "Turn off the rear center burner of the stove.": 2
+    },
+    "steps_median": 303.0,
+    "steps_p25_p75": [
+      261.0,
+      346.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -0.00012253005720360433,
+      5.439297780082652e-05
+    ],
+    "base_dy_min_max_median": [
+      -0.0002056540739598207,
+      5.0721482093965576e-05
+    ],
+    "base_dyaw_end_median_deg": -0.012199754180777077,
+    "grip_closed_frac_median": 0.2757009345794392,
+    "grip_toggles_median": 1.0,
+    "eef_min_median": [
+      0.022,
+      -0.019,
+      0.115
+    ],
+    "eef_max_median": [
+      0.25,
+      0.126,
+      0.598
+    ],
+    "eef_phases_median": [
+      [
+        0.247,
+        -0.004,
+        0.596
+      ],
+      [
+        0.055,
+        0.094,
+        0.324
+      ],
+      [
+        0.181,
+        0.109,
+        0.166
+      ],
+      [
+        0.202,
+        0.104,
+        0.139
+      ],
+      [
+        0.205,
+        0.097,
+        0.144
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.967,
+      0.026,
+      -0.252
+    ],
+    "tool_x_axis_mid_mean": [
+      0.143,
+      0.962,
+      0.231
+    ]
+  },
+  "TurnOnElectricKettle": {
+    "task": "TurnOnElectricKettle",
+    "num_demos": 108,
+    "sub_instructions": {
+      "Press down the lever to turn on the electric kettle.": 108
+    },
+    "steps_median": 111.0,
+    "steps_p25_p75": [
+      98.0,
+      129.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -0.00012353855230978216,
+      1.1055090489885682e-05
+    ],
+    "base_dy_min_max_median": [
+      -0.00021966635038082777,
+      5.14483741047686e-05
+    ],
+    "base_dyaw_end_median_deg": 6.082154497940462e-05,
+    "grip_closed_frac_median": 0.8525049439683585,
+    "grip_toggles_median": 1.0,
+    "eef_min_median": [
+      0.189,
+      -0.174,
+      0.237
+    ],
+    "eef_max_median": [
+      0.35,
+      -0.001,
+      0.602
+    ],
+    "eef_phases_median": [
+      [
+        0.246,
+        -0.004,
+        0.598
+      ],
+      [
+        0.202,
+        -0.146,
+        0.481
+      ],
+      [
+        0.275,
+        -0.141,
+        0.356
+      ],
+      [
+        0.319,
+        -0.108,
+        0.292
+      ],
+      [
+        0.339,
+        -0.128,
+        0.243
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.234,
+      0.831,
+      -0.505
+    ],
+    "tool_x_axis_mid_mean": [
+      0.204,
+      0.456,
+      0.866
+    ]
+  },
+  "TurnOnMicrowave": {
+    "task": "TurnOnMicrowave",
+    "num_demos": 107,
+    "sub_instructions": {
+      "Press the start button on the microwave.": 107
+    },
+    "steps_median": 129.0,
+    "steps_p25_p75": [
+      119.0,
+      142.0
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -0.0017938309853055313,
+      3.5597318490226615e-05
+    ],
+    "base_dy_min_max_median": [
+      -2.9541967685410288e-05,
+      0.00014861213483017513
+    ],
+    "base_dyaw_end_median_deg": -0.0003573958289986853,
+    "grip_closed_frac_median": 0.9186991869918699,
+    "grip_toggles_median": 1.0,
+    "eef_min_median": [
+      0.022,
+      -0.314,
+      0.528
+    ],
+    "eef_max_median": [
+      0.317,
+      -0.003,
+      0.697
+    ],
+    "eef_phases_median": [
+      [
+        0.246,
+        -0.004,
+        0.596
+      ],
+      [
+        0.159,
+        -0.195,
+        0.585
+      ],
+      [
+        0.21,
+        -0.28,
+        0.555
+      ],
+      [
+        0.312,
+        -0.298,
+        0.54
+      ],
+      [
+        0.023,
+        -0.273,
+        0.679
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.949,
+      0.251,
+      -0.188
+    ],
+    "tool_x_axis_mid_mean": [
+      -0.101,
+      0.797,
+      0.595
+    ]
+  },
+  "TurnOnSinkFaucet": {
+    "task": "TurnOnSinkFaucet",
+    "num_demos": 107,
+    "sub_instructions": {
+      "Turn on the sink faucet.": 107
+    },
+    "steps_median": 218.0,
+    "steps_p25_p75": [
+      195.0,
+      244.5
+    ],
+    "base_active_frac_median": 0.0,
+    "base_dx_min_max_median": [
+      -4.8462243575329304e-05,
+      1.0505859687426344e-05
+    ],
+    "base_dy_min_max_median": [
+      -1.7601690836006625e-05,
+      0.0002929026913147826
+    ],
+    "base_dyaw_end_median_deg": 0.0006593016698205607,
+    "grip_closed_frac_median": 0.0,
+    "grip_toggles_median": 0.0,
+    "eef_min_median": [
+      0.238,
+      -0.135,
+      0.306
+    ],
+    "eef_max_median": [
+      0.752,
+      -0.002,
+      0.607
+    ],
+    "eef_phases_median": [
+      [
+        0.247,
+        -0.005,
+        0.595
+      ],
+      [
+        0.417,
+        -0.111,
+        0.471
+      ],
+      [
+        0.63,
+        -0.106,
+        0.358
+      ],
+      [
+        0.737,
+        -0.077,
+        0.327
+      ],
+      [
+        0.749,
+        -0.126,
+        0.314
+      ]
+    ],
+    "tool_z_axis_mid_mean": [
+      0.899,
+      0.324,
+      -0.295
+    ],
+    "tool_x_axis_mid_mean": [
+      0.335,
+      -0.077,
+      0.939
+    ]
+  }
+}
