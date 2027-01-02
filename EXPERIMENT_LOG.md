@@ -141,3 +141,13 @@ Every benchmark in this repository obeys **strict non-privileged pure vision**:
   - `v8` (197/500 = 39.4%): filtered `(55 < R,G,B < 98)` — dropped puck error to **`none=0/60, mean=[-0.1 mm, -1.1 mm, +2.2 mm], max=[4.9 mm, 8.2 mm]`**! Breakdown showed `LOWER` knocked the puck backwards (`along = -0.473 m`).
   - `v9` (246/500 = 49.2%): raised safe staging (`back_d=0.115 m, z=+0.095 m`) → **`miss=0/100`**, `side=33, short=17, long=0`, revealing a **`-0.871` correlation** between `sin(theta)` and lateral deflection from the flat `+X`-facing Fetch gripper plate.
   - `v10` (**`321/500 = 64.20%`** in 25.8s): added contact-normal angle compensation `ang_corr = ang + 0.15 * sin(ang)` and calibrated strike speed `0.48 + 0.82 * d`.
+
+### 4. FetchSlide-v4 Push Toward 95% (Pure 4-Cam RGB-D, Disjoint Calibration)
+- Diagnostic showed `1.2 mm` lateral impact error produces `-0.649`-correlated `±7°` puck deflection off the flat `+X`-facing Fetch gripper plate.
+- Disjoint practice calibration (`seeds 2000..3199`, zero overlap with eval `seeds 42..541`, zero neural nets):
+  - `v11` (Escort & Flick): `33/100 (33.0%)` (under-calibrated flick triggered too early).
+  - `v12` (15-param smooth inverse ballistics, 246 shots, `200×260` RGB-D): **`378/500 (75.60%)`** (+11.4% over `v10`).
+  - `v13` (2D `(angle, distance)` thin-plate-spline RBF ballistics, 584 shots, `360×480` RGB-D): **`394/500 (78.80%)`**.
+  - `v13` (1,171 disjoint shots, `sm=0.05`, `360×480` RGB-D): **`403/500 (80.60%)`** (+42.80% over `v2`).
+  - Note: 4D `(angle, distance, obj_x, obj_y)` RBF overfit (`157/200 = 78.5%` vs 2D's `177/200 = 88.5%`).
+  - Remaining 9% gap between pure RGB-D (`159/200 = 79.5%`) and oracle diagnostic (`177/200 = 88.5%`) is strictly puck localization precision (`std=[1.44, 0.99] mm` vs goal's `[0.34, 0.44] mm`).
