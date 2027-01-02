@@ -19,8 +19,10 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 from scipy.ndimage import label
-from policies.rc_rgbd_v8 import _quat_xyzw_to_rotmat
-from policies.rc_rgbd_v12 import _backproject_world
+from policies.lb_common import (
+    backproject_world as _backproject_world,
+    quat_xyzw_to_rotmat as _quat_xyzw_to_rotmat,
+)
 
 POLICY_META = {
     "version": "rc_rgbd_v30",
