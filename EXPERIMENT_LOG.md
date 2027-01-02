@@ -113,3 +113,31 @@ Every benchmark in this repository obeys **strict non-privileged pure vision**:
 ## 8. SimplerEnv WidowX BridgeData (SAPIEN, Pure RGB-D)
 
 - Completed in previous phase: **95/96 (98.96%)** official protocol with `stage2_rgbd_v3`.
+
+
+---
+
+## Round 2: Fixing All Sub-90% Suites (Pure RGB-D, 500 Episodes Each)
+
+### 1. Meta-World MT10 Pure RGB-D: `440/500 (88.00%)` → **`478/500 (95.60%)`** (+7.60%)
+- **Root-cause diagnosis**:
+  - `peg-insert-side-v3` (24/50 in `v7`): Single-view `corner3` brown-box detection suffered **5–8 cm Y/Z error** due to occlusion. Pooling `topview + corner3` RGB-D point clouds (`x < -0.10, z < 0.25`) dropped localization error to **±3 mm**. A second fix relaxed `_ws()` front-edge bound from `Y > 0.38` to `Y > 0.25` (which had clipped boxes at `Y = 0.40..0.44`).
+  - `door-open-v3` (26/50 in `v7`): `Y3 > 0.65` clipped closer door handles (`gtO[1] = 0.649..0.676`), and calling `self._detect(obs)` during the step-130 retry overwrote the clean initial handle detection with the occluding robot arm. Widening to `Y3 > 0.58` and preserving the clean initial detection during retry fixed both.
+- **Versions**:
+  - `mt_rgbd_v8`: spiral insertion search + delayed retry → **434/500 (86.80%)** (regressed `door-open` 26→19, abandoned).
+  - `mt_rgbd_v9`: multi-cam box fusion + `Y3 > 0.58` + clean retry → **473/500 (94.60%)** (`door-open` **39/50**, `peg-insert` **44/50**).
+  - `mt_rgbd_v10`: relaxed `Y > 0.25` pushed `peg-insert` to **49/50 (98.0%)**; `GRASP` tweak regressed `door-open` to 0/50 (canceled).
+  - `mt_rgbd_v11`: combined `v9` `door-open` + `v10` `peg-insert` → **`478/500 (95.60%)`** (`reach` 50, `push` 50, `pick-place` 48, `door-open` 39, `drawer-open` 50, `drawer-close` 50, `button-press-topdown` 50, `peg-insert-side` 49, `window-open` 47, `window-close` 45).
+
+### 2. FetchPush-v4 Pure 4-Cam RGB-D: `352/500 (70.40%)` → **`462/500 (92.40%)`** (+22.00%)
+- **Root-cause diagnosis**: In `v5` (360/500 = 72.0%), TCP finished directly on top of the goal (`tE == g`) while the block had slipped behind/beside it because the policy never re-aligned during `PUSH`.
+- **Fix (`eval_fetch_rgbd_v6.py`)**: Re-render 4-cam RGB-D every 2 steps during `PUSH`, immediately `LIFT -> APPROACH -> LOWER` whenever `along < -0.010` or `|lat| > 0.030`, and steer dynamically through `obj + d * min(0.065, dn)` instead of blindly driving to `goal` → **`462/500 (92.40%)`**.
+
+### 3. FetchSlide-v4 Pure 4-Cam RGB-D: `189/500 (37.80%)` → **`321/500 (64.20%)`** (+26.40%)
+- **Progression & root causes found**:
+  - `v5` (24/100): blind `stage_step > 10` timer lifted before contact on several episodes.
+  - `v6` (180/500 = 36.0%): replaced timer with relative displacement `along > 0.045`; breakdown showed `side=29, short=5, miss=4, long=1` / 60 because **axis-independent `np.clip` distorted diagonal strike vectors**.
+  - `v7` (217/500 = 43.4%): switched to Euclidean vector-norm scaling + lateral ray hold; diagnostics showed `DET_OBJ` had `max_abs = 5.66 cm` due to dark robot base/shadow (`RGB ~ [40, 40, 42]`) contaminating the gray puck (`RGB ~ [75, 75, 75]`).
+  - `v8` (197/500 = 39.4%): filtered `(55 < R,G,B < 98)` — dropped puck error to **`none=0/60, mean=[-0.1 mm, -1.1 mm, +2.2 mm], max=[4.9 mm, 8.2 mm]`**! Breakdown showed `LOWER` knocked the puck backwards (`along = -0.473 m`).
+  - `v9` (246/500 = 49.2%): raised safe staging (`back_d=0.115 m, z=+0.095 m`) → **`miss=0/100`**, `side=33, short=17, long=0`, revealing a **`-0.871` correlation** between `sin(theta)` and lateral deflection from the flat `+X`-facing Fetch gripper plate.
+  - `v10` (**`321/500 = 64.20%`** in 25.8s): added contact-normal angle compensation `ang_corr = ang + 0.15 * sin(ang)` and calibrated strike speed `0.48 + 0.82 * d`.

@@ -26,9 +26,9 @@
 | 9 | **SimplerEnv Google Robot** (SAPIEN) | `MoveNear`（连续扰动 500） | 500 | **484/500 (96.80%)** | [`google_movenear_rgbd_v3.py`](simpler_env/policies/google_movenear_rgbd_v3.py) |
 | 10 | **SimplerEnv Google Robot** (SAPIEN) | `MoveNear`（官方 60） | 60 | **57/60 (95.00%)** | [`google_movenear_rgbd_v3.py`](simpler_env/policies/google_movenear_rgbd_v3.py) |
 | 11 | **robosuite 1.5.2** (MuJoCo Panda) | `Stack` | 500 | **468/500 (93.60%)** | [`robosuite_rgbd/`](robosuite_rgbd/eval_robosuite_rgbd.py) |
-| 12 | **Meta-World Pure RGB-D** (MuJoCo Sawyer) | `MT10`（10 任务，零 `obs[4:7]`） | 500 | **440/500 (88.00%)** | [`mt_rgbd_v7.py`](metaworld_rgbd/policies/mt_rgbd_v7.py) |
-| 13 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchPush-v4`（四目闭环 v3） | 500 | **352/500 (70.40%)** | [`fetch_rgbd/eval_fetch_rgbd_v3.py`](fetch_rgbd/eval_fetch_rgbd_v3.py) |
-| 14 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchSlide-v4`（四目闭环 v2） | 500 | **189/500 (37.80%)** | [`fetch_rgbd/eval_fetch_rgbd_v2.py`](fetch_rgbd/eval_fetch_rgbd_v2.py) |
+| 12 | **Meta-World Pure RGB-D** (MuJoCo Sawyer) | `MT10`（10 任务，零 `obs[4:7]`） | 500 | **478/500 (95.60%)** | [`mt_rgbd_v11.py`](metaworld_rgbd/policies/mt_rgbd_v11.py) |
+| 13 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchPush-v4`（四目闭环 v6） | 500 | **462/500 (92.40%)** | [`fetch_rgbd/eval_fetch_rgbd_v6.py`](fetch_rgbd/eval_fetch_rgbd_v6.py) |
+| 14 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchSlide-v4`（四目闭环 v10） | 500 | **321/500 (64.20%)** | [`fetch_rgbd/eval_fetch_rgbd_v10.py`](fetch_rgbd/eval_fetch_rgbd_v10.py) |
 | 15 | **RoboCasa365** (MuJoCo PandaOmron 12-DOF) | `Open/Close Drawer & Cabinet` | 框架已就绪 | 进行中 | [`robocasa_rgbd/`](robocasa_rgbd/eval_robocasa_rgbd.py) |
 
 > 完整的迭代过程、Bug 排查与失败诊断记录见 [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md)。
@@ -39,9 +39,9 @@
 Heuristic Learning/
 ├── libero/            # LIBERO-Spatial（MuJoCo Panda）— 488/500 (97.60%)
 ├── simpler_env/       # SimplerEnv WidowX（95/96）、Google Robot PickCokeCan（499/500）& MoveNear（484/500）
-├── metaworld_rgbd/    # Meta-World MT10 纯视觉 RGB-D（零 obs[4:7]）— 440/500 (88.00%)
+├── metaworld_rgbd/    # Meta-World MT10 纯视觉 RGB-D（零 obs[4:7]）— 478/500 (95.60%)
 ├── robosuite_rgbd/    # robosuite 1.5.2 纯视觉 RGB-D — Lift 500/500 (100%), Stack 468/500 (93.6%)
-├── fetch_rgbd/        # Gymnasium-Robotics Fetch 四目 RGB-D — Reach 500/500, PickPlace 492/500, Push 352/500
+├── fetch_rgbd/        # Gymnasium-Robotics Fetch 四目 RGB-D — Reach 500/500, PickPlace 492/500, Push 462/500, Slide 321/500
 ├── pandagym_rgbd/     # PyBullet Panda-Gym 三目 RGB-D — Reach 500/500 (100%)
 ├── robocasa_rgbd/     # RoboCasa365（PandaOmron 12-DOF）纯视觉框架与策略 v1（进行中）
 ├── EXPERIMENT_LOG.md  # 完整工程迭代与失败诊断日志
