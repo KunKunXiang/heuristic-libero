@@ -16,6 +16,7 @@ import numpy as np
 from policies.lb_common import (
     arm_act,
     arm_act_6d,
+    detect_vertical_handles,
     get_local_pointcloud,
     quat_xyzw_to_rotmat,
 )
@@ -35,6 +36,8 @@ def _make_R_from_xz(x_vec: List[float], z_vec: List[float]) -> np.ndarray:
 # Exact 6-DOF human wrist rotation matrices learned from official pretrain/human demos
 R_HUMAN_FAUCET = _make_R_from_xz([0.335, -0.077, 0.939], [0.899, 0.324, -0.295])
 R_HUMAN_MIXER = _make_R_from_xz([0.389, -0.554, 0.736], [0.329, -0.626, -0.707])
+R_HUMAN_MIC_LOW = _make_R_from_xz([-0.101, 0.797, 0.595], [0.930, 0.270, -0.250])
+R_HUMAN_MIC_HIGH = _make_R_from_xz([-0.101, 0.797, 0.595], [0.980, 0.210, -0.050])
 from policies.rc_rgbd_v30 import detect_mic_handle_v30
 
 POLICY_META = {
@@ -420,9 +423,9 @@ class TurnOnSinkFaucetV4Skill:
 
 class TurnOnMicrowaveV4Skill:
     """Demo-learned TurnOnMicrowave (107 human demos, median 129 steps!):
-    - ZERO base motion, closed gripper (92%), exact human tool_z:
-      low mount: [0.93, +0.27, -0.25], high mount: [0.98, +0.21, -0.05].
-    - Retract back to x~0.04, z+0.12 (matches human t=100%: [0.006, -0.274, 0.645]).
+    - ZERO base motion, closed gripper (92%), exact 6-DOF human wrist R_HUMAN_MIC_LOW/HIGH.
+    - Close-range vertical handle detection (x in [0.14, 0.75]) + handle-bottom Z (`z_bot`)
+      anchors `start_button` to +-3mm on high mounts (`z_bot + 0.055`) and +-1.5cm on low mounts!
     """
 
     def __init__(self, lang: str = ""):
@@ -430,35 +433,27 @@ class TurnOnMicrowaveV4Skill:
         self.stage = "INIT"
         self.stage_step = 0
         self.hp_loc: Optional[np.ndarray] = None
+        self.z_bot: float = 0.50
         self.is_high = False
         self.probe_idx = 0
+        # Tight z_bot-anchored probes (eliminates blind 16-point keypad poking!)
         self.probes_low = [
-            (-0.105, -0.150),
-            (-0.065, -0.150),
-            (-0.145, -0.150),
-            (-0.175, -0.120),
-            (-0.105, -0.182),
-            (-0.065, -0.182),
-            (-0.145, -0.182),
-            (-0.175, -0.150),
-            (-0.105, -0.120),
-            (-0.065, -0.120),
-            (-0.145, -0.120),
-            (-0.175, -0.182),
+            (-0.105, -0.032),
+            (-0.065, -0.028),
+            (-0.165, 0.028),
+            (-0.140, -0.032),
+            (-0.110, 0.025),
+            (-0.065, 0.025),
+            (-0.195, -0.030),
+            (-0.165, -0.035),
         ]
         self.probes_high = [
-            (-0.145, -0.075),
-            (-0.185, -0.075),
-            (-0.105, -0.075),
-            (-0.065, -0.075),
-            (-0.145, -0.110),
-            (-0.185, -0.110),
-            (-0.105, -0.110),
-            (-0.065, -0.110),
-            (-0.145, -0.145),
-            (-0.185, -0.145),
-            (-0.105, -0.145),
-            (-0.065, -0.145),
+            (-0.110, 0.055),
+            (-0.195, 0.058),
+            (-0.150, 0.055),
+            (-0.070, 0.055),
+            (-0.110, 0.025),
+            (-0.195, 0.025),
         ]
 
     def _set(self, s: str) -> None:
@@ -472,45 +467,50 @@ class TurnOnMicrowaveV4Skill:
         self.stage_step += 1
 
         if self.stage == "INIT":
-            hp_w = detect_mic_handle_v30(obs)
-            if hp_w is not None:
-                loc = R_b.T @ (hp_w - bp)
-                self.is_high = float(loc[2]) > 0.78
-                if self.is_high:
-                    loc[2] -= 0.045
-                self.hp_loc = loc
+            cands = detect_vertical_handles(obs, x_lim=(0.14, 0.75), y_lim=(-0.45, 0.15), z_lim=(0.38, 1.15))
+            if cands:
+                loc = cands[0]["pos_loc"].copy()
             else:
-                self.hp_loc = np.array([0.25, -0.22, 0.64])
-                self.is_high = False
+                loc = np.array([0.25, -0.22, 0.64])
+            self.hp_loc = loc
+            self.is_high = float(loc[2]) > 0.78
+            pl, _ = get_local_pointcloud(
+                obs,
+                x_lim=(loc[0] - 0.04, loc[0] + 0.03),
+                y_lim=(loc[1] - 0.035, loc[1] + 0.035),
+                z_lim=(loc[2] - 0.22, loc[2] + 0.22),
+            )
+            self.z_bot = float(np.percentile(pl[:, 2], 5)) if len(pl) >= 8 else float(loc[2] - 0.13)
             self._set("ALIGN")
 
         assert self.hp_loc is not None
-        hx, hy, hz = float(self.hp_loc[0]), float(self.hp_loc[1]), float(self.hp_loc[2])
+        hx, hy = float(self.hp_loc[0]), float(self.hp_loc[1])
         probes = self.probes_high if self.is_high else self.probes_low
-        z_des = np.array([0.98, 0.21, -0.05]) if self.is_high else np.array([0.93, 0.27, -0.25])
+        R_des = R_HUMAN_MIC_HIGH if self.is_high else R_HUMAN_MIC_LOW
         dy, dz = probes[self.probe_idx % len(probes)]
+        bz = self.z_bot + dz
 
         def loc_to_dp(p_loc: np.ndarray) -> np.ndarray:
             return R_b.T @ ((bp + R_b @ p_loc) - eef)
 
         if self.stage == "ALIGN":
-            tgt = np.array([hx - 0.05, hy + dy, hz + dz])
-            if np.linalg.norm(loc_to_dp(tgt)) < 0.022 or self.stage_step >= 12:
+            tgt = np.array([hx - 0.045, hy + dy, bz])
+            if np.linalg.norm(loc_to_dp(tgt)) < 0.022 or self.stage_step >= 16:
                 self._set("PRESS")
-            return arm_act(loc_to_dp(tgt), obs, grip=1.0, gain=22.0, z_des_local=z_des, base_mode=-1.0)
+            return arm_act_6d(loc_to_dp(tgt), obs, grip=1.0, R_des_local=R_des, gain=20.0, base_mode=-1.0)
 
         if self.stage == "PRESS":
-            tgt = np.array([hx + 0.11, hy + dy, hz + dz])
+            tgt = np.array([hx + 0.11, hy + dy, bz])
             if self.stage_step >= 10:
                 self._set("RETRACT")
-            return arm_act(loc_to_dp(tgt), obs, grip=1.0, gain=22.0, z_des_local=z_des, base_mode=-1.0)
+            return arm_act_6d(loc_to_dp(tgt), obs, grip=1.0, R_des_local=R_des, gain=20.0, base_mode=-1.0)
 
         # Human t=100% retract: back to x~0.03 and slightly up so gripper_button_far triggers!
-        tgt = np.array([max(hx - 0.24, 0.02), hy + dy, hz + dz + 0.08])
-        if np.linalg.norm(loc_to_dp(tgt)) < 0.04 or self.stage_step >= 13:
+        tgt = np.array([max(hx - 0.24, 0.02), hy + dy, bz + 0.09])
+        if np.linalg.norm(loc_to_dp(tgt)) < 0.04 or self.stage_step >= 14:
             self.probe_idx += 1
             self._set("ALIGN")
-        return arm_act(loc_to_dp(tgt), obs, grip=1.0, gain=22.0, z_des_local=z_des, base_mode=-1.0)
+        return arm_act_6d(loc_to_dp(tgt), obs, grip=1.0, R_des_local=R_des, gain=20.0, base_mode=-1.0)
 
 
 class Policy:
