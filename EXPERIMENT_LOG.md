@@ -65,6 +65,8 @@ Every benchmark in this repository obeys **strict non-privileged pure vision**:
 4. **`mt_rgbd_v4` (all 10 MT10 tasks, 500 eps)**: Added `door-open`, `window-open`, `window-close`, `peg-insert-side` from `corner3` RGB-D → **411/500 (82.20%)**.
 5. **`mt_rgbd_v5` (door handle surface-bias compensation, 500 eps)**: Compensated `corner3` viewing bias on the dark door handle bar (`[-0.016, +0.025, -0.012]`) and filtered green goal by `X < -0.05`.
    - *Result*: **430/500 (86.00%)** in 129.9s (`door-open` 0/50 → 19/50; 5/10 tasks at **50/50 = 100.0%**).
+6. **`mt_rgbd_v6` / `mt_rgbd_v7` (window handle front-surface fix + door retry, 500 eps)**: Compensated `window-close` handle front face (`-0.068 m Y`), added retry in `door-open`, and calibrated `peg-insert-side` hole offset.
+   - *Result*: **440/500 (88.00%)** (`window-close` 37/50 → **45/50 = 90.0%**, `door-open` 19/50 → **26/50 = 52.0%**, 5/10 tasks at **50/50 = 100.0%**, `pick-place` 48/50, `window-open` 47/50).
 
 ---
 
@@ -76,11 +78,11 @@ Every benchmark in this repository obeys **strict non-privileged pure vision**:
   1. `MjvCamera` negative elevation sign bug (`elev = -35°` looks downward from above; initially placed cameras below floor at `Z = -0.102 m`).
   2. `gymnasium-robotics` v1.4.2 requires calling `env._render_callback()` before rendering with a standalone `mujoco.Renderer`, otherwise `target0` remains at default `[0.8, 0.75, 0.5]`.
   3. Because MuJoCo sites (`target0`) do not write to the depth buffer, recovered 3D goal coordinates via **pure multi-view RGB ray triangulation** across fixed calibrated cameras (`front`, `side`, `top`).
-- **500-ep Results**:
-  - `FetchPickAndPlace-v4` (3-cam): **463/500 (92.60%)** (improved from 440/500 = 88.0% with 2-cam).
-  - `FetchReach-v4`: **424/500 (84.80%)** in 11.0s.
-  - `FetchPush-v4`: **254/500 (50.80%)** in 19.5s.
-  - `FetchSlide-v4`: **175/500 (35.00%)** in 26.6s.
+- **500-ep Results (v1 → v2 4-cam closed-loop → v3)**:
+  - `FetchReach-v4`: 424/500 (84.80%) → **500/500 (100.00%)** in 6.5s!
+  - `FetchPickAndPlace-v4`: 440/500 (88.0%) → 463/500 (92.6%) → **492/500 (98.40%)** in 35.6s!
+  - `FetchPush-v4`: 254/500 (50.8%) → 331/500 (66.2%) → **352/500 (70.40%)** in 104.9s! *(v4 lateral gain regressed to 331/500)*
+  - `FetchSlide-v4`: 175/500 (35.0%) → **189/500 (37.80%)** in 147.0s!
 
 ---
 
@@ -89,7 +91,7 @@ Every benchmark in this repository obeys **strict non-privileged pure vision**:
 - **Harness**: [`pandagym_rgbd/eval_pandagym_rgbd.py`](pandagym_rgbd/eval_pandagym_rgbd.py).
 - Uses PyBullet `ER_TINY_RENDERER` with linearized metric depth from 2 calibrated cameras (`front`, `side`) and 2-view RGB ray triangulation (**4 mm accuracy** vs ground truth).
 - **500-ep Results**:
-  - `PandaReach-v3`: **428/500 (85.60%)** in 21.6s.
+  - `PandaReach-v3`: 428/500 (85.60%) (2-cam) → **500/500 (100.00%)** (3-cam v2) in 27.9s!
 - **Finding on `PandaPush-v3` / `PandaPickAndPlace-v3`**: PyBullet's default sky background matches red (`[223, 55, 45]`) and both the moving cube and translucent goal marker render identically green (`~[18, 170, 18]`), motivating future depth/alpha/temporal disambiguation.
 
 ---
