@@ -28,7 +28,7 @@ Across **every single benchmark** in this repository:
 | 11 | **robosuite 1.5.2** (MuJoCo Panda) | `Stack` | 500 | **468/500 (93.60%)** | [`robosuite_rgbd/`](robosuite_rgbd/eval_robosuite_rgbd.py) |
 | 12 | **Meta-World Pure RGB-D** (MuJoCo Sawyer) | `MT10` (10 tasks, zero `obs[4:7]`) | 500 | **478/500 (95.60%)** | [`mt_rgbd_v11.py`](metaworld_rgbd/policies/mt_rgbd_v11.py) |
 | 13 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchPush-v4` (4-cam closed-loop v6) | 500 | **462/500 (92.40%)** | [`fetch_rgbd/eval_fetch_rgbd_v6.py`](fetch_rgbd/eval_fetch_rgbd_v6.py) |
-| 14 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchSlide-v4` (active-retract overhead RGB-D v15) | 500 | **413/500 (82.60%)** | [`fetch_rgbd/eval_fetch_rgbd_v15.py`](fetch_rgbd/eval_fetch_rgbd_v15.py) |
+| 14 | **Gymnasium-Robotics Fetch** (MuJoCo) | `FetchSlide-v4` (dual-regime overhead RGB-D v17) | 500 | **428/500 (85.60%)** | [`fetch_rgbd/eval_fetch_rgbd_v17.py`](fetch_rgbd/eval_fetch_rgbd_v17.py) |
 | 15 | **RoboCasa365** (MuJoCo PandaOmron 12-DOF) | `Open/Close Drawer & Cabinet` | harness live | in progress | [`robocasa_rgbd/`](robocasa_rgbd/eval_robocasa_rgbd.py) |
 
 > For detailed iteration history, bugs caught, failure diagnoses, and real-world design notes, see [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
@@ -41,7 +41,7 @@ Heuristic Learning/
 ├── simpler_env/       # SimplerEnv WidowX (95/96), Google Robot PickCokeCan (499/500) & MoveNear (484/500)
 ├── metaworld_rgbd/    # Meta-World MT10 Pure RGB-D (zero obs[4:7]) — 478/500 (95.60%)
 ├── robosuite_rgbd/    # robosuite 1.5.2 Pure RGB-D — Lift 500/500 (100%), Stack 468/500 (93.6%)
-├── fetch_rgbd/        # Gymnasium-Robotics Fetch 4-cam RGB-D — Reach 500/500, PickPlace 492/500, Push 462/500, Slide 413/500
+├── fetch_rgbd/        # Gymnasium-Robotics Fetch 4-cam RGB-D — Reach 500/500, PickPlace 492/500, Push 462/500, Slide 428/500
 ├── pandagym_rgbd/     # PyBullet Panda-Gym 3-cam RGB-D — Reach 500/500 (100%)
 ├── robocasa_rgbd/     # RoboCasa365 (PandaOmron 12-DOF) pure RGB-D harness & policy v1 (in progress)
 ├── EXPERIMENT_LOG.md  # Full engineering & failure-diagnosis log
